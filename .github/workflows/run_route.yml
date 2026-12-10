@@ -87,3 +87,13 @@ jobs:
       - name: ジョブと作業の場所を消す
         if: always()
         run: ssh -o BatchMode=yes "$RIKYU" "bash -lc 'scancel -u \$USER --name=$JOB_NAME'; rm -rf $DIR; rmdir ffv_runs 2>/dev/null || true"
+
+  # artifact は保存期間（90 日）で消えるので、終わったらすぐ、ブランチ artifacts へ写す
+  # 書き込みの権限は、この job にだけ渡す（上の job は、agent の書いたものを動かすので渡さない）
+  save:
+    needs: run
+    if: always()
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/save_artifacts.yml

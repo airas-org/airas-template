@@ -45,3 +45,13 @@ jobs:
             formal/lean/Spec.lean
             formal/lean/Values.lean
           if-no-files-found: error
+
+  # artifact は保存期間（90 日）で消えるので、終わったらすぐ、ブランチ artifacts へ写す
+  # 書き込みの権限は、この job にだけ渡す（上の job は、agent の書いたものを動かすので渡さない）
+  save:
+    needs: verify
+    if: always()
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/save_artifacts.yml
