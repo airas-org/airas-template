@@ -1,0 +1,48 @@
+name: build_target_paper
+# ターゲット主張から組む論文（paper/target/。ファイルは、ここで formal/target_claims.json から作る）。正式の論文（paper/main.tex）のビルド build_paper.yml とは別にする。論文の検証は、build_paper.yml の run を読むため
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # 検証機構。commit で指す
+  VERIFICATION: git+https://github.com/auto-res2/formal-first-verification@0b98928b207b79c6be4df7759a9ac08b2d440ce5
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: TeX を入れる
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-lang-japanese texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended fonts-ipaexfont
+      # 論文には、真のターゲット主張の文と、検証不能のターゲット主張の文が出る。開発用の版は、真の文に証明のツリーへのリンク、検証不能の文に赤と理由が付く
+      - run: |
+          mkdir -p paper/target
+          uv run --no-project --python 3.13 --with "$VERIFICATION" python -m formal_first_verification target_paper paper/target/main.tex paper/target/review.tex
+      # 埋め込みの定義は、この commit のスキーマ（formal/claims.json）から作る。開発用の版は、論文の文をすべて含む
+      - run: uv run --no-project --python 3.13 --with "$VERIFICATION" python -m formal_first_verification paper_values paper/target/review.tex paper/target/values.tex
+      - name: PDF をビルドする
+        working-directory: paper/target
+        run: |
+          cp ../jsaiac.sty .
+          for name in main review; do
+            platex -halt-on-error -interaction=nonstopmode "$name.tex"
+            platex -halt-on-error -interaction=nonstopmode "$name.tex"
+            dvipdfmx -f ptex-ipaex.map "$name.dvi"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: target-paper
+          path: |
+            paper/target/main.tex
+            paper/target/values.tex
+            paper/target/main.pdf
+            paper/target/review.tex
+            paper/target/review.pdf
+          if-no-files-found: error

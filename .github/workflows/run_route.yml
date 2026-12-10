@@ -1,0 +1,81 @@
+name: run_route
+# RIKYU の計算ノードで、検証機構の run を動かす経路の試し（合成の小さな実験。SciGym のデータは使わない）。
+# runner が、この run のための作業の場所を RIKYU の $HOME に新しく作り、リポジトリの束を送る。計算ノード（Slurm）で、
+# 起動された commit を取り出して run を動かし、run-output を持ち帰って artifact にする。作業の場所は、最後に消す
+run-name: run_route ${{ inputs.mode }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: full = 本番、sanity = 合成データでの試運転
+        type: choice
+        options: [sanity, full]
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    # 既定の bash は pipefail が無く、tee の後ろでジョブの失敗が消えるので、明示する
+    defaults:
+      run:
+        shell: bash
+    env:
+      RIKYU: ${{ secrets.RIKYU_USER }}@${{ secrets.RIKYU_HOST }}
+      # 作業の場所（RIKYU の $HOME から）と、Slurm のジョブの名前。run ごとに新しく作る
+      DIR: ffv_runs/${{ github.event.repository.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+      JOB_NAME: ffv-run-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      # 宣言が指定する commit を取り出せるように、履歴をすべて取る
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: SSH の鍵と known_hosts を置く
+        env:
+          RIKYU_SSH_KEY: ${{ secrets.RIKYU_SSH_KEY }}
+          RIKYU_KNOWN_HOSTS: ${{ secrets.RIKYU_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$RIKYU_SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$RIKYU_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      # 場所が既にあれば、mkdir が失敗して止まる（前の run の残りの上では動かさない）
+      - name: 作業の場所を新しく作り、リポジトリの束とジョブのスクリプトを送る
+        run: |
+          git bundle create repo.bundle HEAD --all
+          ssh -o BatchMode=yes "$RIKYU" "mkdir -p ffv_runs && mkdir $DIR"
+          scp -o BatchMode=yes -q repo.bundle rikyu/run_full.sh "$RIKYU:$DIR/"
+      # Slurm は、ログインシェル（bash -lc）からでないと設定を読めない。srun は、GPU が空くまで待つ
+      - name: 計算ノードで run を動かす
+        run: |
+          ssh -o BatchMode=yes -o ServerAliveInterval=30 "$RIKYU" \
+            "bash -lc 'srun --gpus=1 --ntasks=1 --cpus-per-task=32 --time=00:40:00 --job-name=$JOB_NAME bash \$HOME/$DIR/run_full.sh \$HOME/$DIR $GITHUB_SHA ${{ inputs.mode }}'" \
+            2>&1 | tee job.log
+      - name: 出力を持ち帰る
+        run: ssh -o BatchMode=yes "$RIKYU" "tar -C $DIR/repo -czf - run-output" | tar -xzf -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: run-output
+          path: run-output/
+          if-no-files-found: error
+      # Slurm の記録は、run-output（検証機構が書いたもの）とは別にする
+      - name: Slurm の記録を取る
+        if: always()
+        run: |
+          ssh -o BatchMode=yes "$RIKYU" \
+            "bash -lc 'sacct -u \$USER --name=$JOB_NAME --starttime=now-1days --parsable2 --format=JobID,JobName,NodeList,Submit,Start,End,Elapsed,State,ExitCode,AllocTRES'" \
+            | tee slurm_job.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: route-log
+          path: |
+            job.log
+            slurm_job.txt
+      # 途中で止まったときも、ジョブと作業の場所を残さない
+      - name: ジョブと作業の場所を消す
+        if: always()
+        run: ssh -o BatchMode=yes "$RIKYU" "bash -lc 'scancel -u \$USER --name=$JOB_NAME'; rm -rf $DIR; rmdir ffv_runs 2>/dev/null || true"
