@@ -23,12 +23,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - uses: astral-sh/setup-uv@v6
+
       # どの commit を実行するかは formal/claims.json、その commit で何を用意し、何を実行し、何を残すかは formal/execution.json が決める
       - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification run ${{ inputs.mode }}
         env:
           # LLM の API の鍵（実験で LLM を呼ぶとき）。実験のプロセスには渡さず、中継（実験のプロセスの外）だけが使う
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
+
       - uses: actions/upload-artifact@v4
         with:
           name: run-output

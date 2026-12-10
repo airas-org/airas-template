@@ -22,14 +22,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - uses: astral-sh/setup-uv@v6
+
       - name: Lean を入れる（版は formal/lean/lean-toolchain が決める）
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
       - name: Mathlib のビルド済みのファイルを取得する
         run: lake exe cache get
         working-directory: formal/lean
+
       # どの命題を判定するか、どの値をどこから取るかは formal/claims.json が決める。メインの主張（C01）と、その下の主張を検証する
       - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification verify ${{ inputs.mode }} C01
         env:
@@ -37,6 +41,7 @@ jobs:
           # LLM as a judge の鍵。宣言の LLM の名前が rikyu/<名前> なら RIKYU、それ以外は Vercel の AI Gateway
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
           VERCEL_AI_GATEWAY_API_KEY: ${{ secrets.VERCEL_AI_GATEWAY_API_KEY }}
+
       - if: always()
         uses: actions/upload-artifact@v4
         with:

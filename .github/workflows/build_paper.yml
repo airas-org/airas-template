@@ -19,15 +19,20 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
       - uses: astral-sh/setup-uv@v6
+
       - name: TeX を入れる
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-lang-japanese texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended fonts-ipaexfont
+
       # 論文（paper/main.tex）が使う埋め込みの定義を、この commit のスキーマ（formal/claims.json）から作る
       - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification paper_values paper/main.tex paper/values.tex
+
       # 開発用の版（文の番号と、埋め込みの無い文の色分け）。論文のファイルには印を入れず、ここで作る
       - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification paper_review_view paper/main.tex paper/review.tex
+
       - name: PDF をビルドする
         working-directory: paper
         run: |
@@ -36,6 +41,7 @@ jobs:
             platex -halt-on-error -interaction=nonstopmode "$name.tex"
             dvipdfmx -f ptex-ipaex.map "$name.dvi"
           done
+
       - uses: actions/upload-artifact@v4
         with:
           name: paper
@@ -44,6 +50,7 @@ jobs:
             paper/values.tex
             paper/main.pdf
           if-no-files-found: error
+
       # 検証器が読むのは、上の paper だけ
       - uses: actions/upload-artifact@v4
         with:
