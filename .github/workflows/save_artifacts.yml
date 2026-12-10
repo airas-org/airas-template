@@ -1,0 +1,48 @@
+name: save_artifacts
+# 呼んだ run の artifact を、zip のまま、このリポジトリのブランチ artifacts に写す。
+# artifact は保存期間（90 日）が過ぎると消え、GitHub が記録した digest も一緒に消えるため
+
+on:
+  workflow_call:
+
+jobs:
+  save:
+    runs-on: ubuntu-24.04
+    # 既定の bash は pipefail が無く、パイプの途中の失敗が消えるので、明示する
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: この run の artifact を、ブランチ artifacts に写す
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # 呼ばれた workflow の github は、呼んだ側のもの（run_experiment など）
+          WORKFLOW: ${{ github.workflow }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # 同じ時に終わった run と push がぶつかったら、取り直して写し直す。ファイルは artifact id ごとなので、重ならない
+          for attempt in 1 2 3 4 5; do
+            cd "$RUNNER_TEMP" && rm -rf store && git init -q -b artifacts store && cd store
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            if git ls-remote --exit-code --heads "$remote" artifacts > /dev/null; then
+              git fetch -q --depth 1 "$remote" artifacts
+              git reset -q --hard FETCH_HEAD
+            fi
+            mkdir -p "$WORKFLOW/$GITHUB_RUN_ID"
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | "\(.id)\t\(.name)"' |
+              while IFS=$'\t' read -r id name; do
+                saved="$WORKFLOW/$GITHUB_RUN_ID/$id-$name"
+                if [ -e "$saved.zip" ]; then continue; fi
+                gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" > "$saved.json"
+                gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$saved.zip"
+                # 写した zip が、GitHub の記録した digest と同じことを確かめる
+                test "$(jq -r .digest "$saved.json")" = "sha256:$(sha256sum "$saved.zip" | cut -d ' ' -f 1)"
+              done
+            git add -A
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "$WORKFLOW の run $GITHUB_RUN_ID の artifact を写す"
+            if git push -q "$remote" artifacts; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          exit 1
