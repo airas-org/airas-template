@@ -15,20 +15,25 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
       - uses: astral-sh/setup-uv@v6
+
       - name: Lean を入れる（版は formal/lean/lean-toolchain が決める）
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
       - name: Mathlib のビルド済みのファイルを取得する
         run: lake exe cache get
         working-directory: formal/lean
+
       # ターゲット主張（formal/target_claims.json）を、スキーマ（formal/claims.json）にある検証済みの値で判定する。検証器には問い合わせない。
       # 宣言した主張ごとのターゲット主張を作り直し、内容の式と、文の条件（文の照合は LLM。sentence_check_model）の 2 段で判定する
       - run: uv run --no-project --python 3.13 --with "$VERIFICATION" python -m formal_first_verification verify_target_claims
         env:
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
           VERCEL_AI_GATEWAY_API_KEY: ${{ secrets.VERCEL_AI_GATEWAY_API_KEY }}
+
       - if: always()
         uses: actions/upload-artifact@v4
         with:

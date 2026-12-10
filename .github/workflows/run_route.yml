@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: SSH の鍵と known_hosts を置く
         env:
           RIKYU_SSH_KEY: ${{ secrets.RIKYU_SSH_KEY }}
@@ -42,25 +43,30 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$RIKYU_SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$RIKYU_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
       # 場所が既にあれば、mkdir が失敗して止まる（前の run の残りの上では動かさない）
       - name: 作業の場所を新しく作り、リポジトリの束とジョブのスクリプトを送る
         run: |
           git bundle create repo.bundle HEAD --all
           ssh -o BatchMode=yes "$RIKYU" "mkdir -p ffv_runs && mkdir $DIR"
           scp -o BatchMode=yes -q repo.bundle rikyu/run_full.sh "$RIKYU:$DIR/"
+
       # Slurm は、ログインシェル（bash -lc）からでないと設定を読めない。srun は、GPU が空くまで待つ
       - name: 計算ノードで run を動かす
         run: |
           ssh -o BatchMode=yes -o ServerAliveInterval=30 "$RIKYU" \
             "bash -lc 'srun --gpus=1 --ntasks=1 --cpus-per-task=32 --time=00:40:00 --job-name=$JOB_NAME bash \$HOME/$DIR/run_full.sh \$HOME/$DIR $GITHUB_SHA ${{ inputs.mode }}'" \
             2>&1 | tee job.log
+
       - name: 出力を持ち帰る
         run: ssh -o BatchMode=yes "$RIKYU" "tar -C $DIR/repo -czf - run-output" | tar -xzf -
+
       - uses: actions/upload-artifact@v4
         with:
           name: run-output
           path: run-output/
           if-no-files-found: error
+
       # Slurm の記録は、run-output（検証機構が書いたもの）とは別にする
       - name: Slurm の記録を取る
         if: always()
@@ -68,6 +74,7 @@ jobs:
           ssh -o BatchMode=yes "$RIKYU" \
             "bash -lc 'sacct -u \$USER --name=$JOB_NAME --starttime=now-1days --parsable2 --format=JobID,JobName,NodeList,Submit,Start,End,Elapsed,State,ExitCode,AllocTRES'" \
             | tee slurm_job.txt
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,6 +82,7 @@ jobs:
           path: |
             job.log
             slurm_job.txt
+
       # 途中で止まったときも、ジョブと作業の場所を残さない
       - name: ジョブと作業の場所を消す
         if: always()

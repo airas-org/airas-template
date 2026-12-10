@@ -16,17 +16,22 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
       - uses: astral-sh/setup-uv@v6
+
       - name: TeX を入れる
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-lang-japanese texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended fonts-ipaexfont
+
       # 論文には、真のターゲット主張の文と、検証不能のターゲット主張の文が出る。開発用の版は、真の文に証明のツリーへのリンク、検証不能の文に赤と理由が付く
       - run: |
           mkdir -p paper/target
           uv run --no-project --python 3.13 --with "$VERIFICATION" python -m formal_first_verification target_paper paper/target/main.tex paper/target/review.tex
+
       # 埋め込みの定義は、この commit のスキーマ（formal/claims.json）から作る。開発用の版は、論文の文をすべて含む
       - run: uv run --no-project --python 3.13 --with "$VERIFICATION" python -m formal_first_verification paper_values paper/target/review.tex paper/target/values.tex
+
       - name: PDF をビルドする
         working-directory: paper/target
         run: |
@@ -36,6 +41,7 @@ jobs:
             platex -halt-on-error -interaction=nonstopmode "$name.tex"
             dvipdfmx -f ptex-ipaex.map "$name.dvi"
           done
+
       - uses: actions/upload-artifact@v4
         with:
           name: target-paper
