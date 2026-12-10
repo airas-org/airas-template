@@ -1,0 +1,34 @@
+\documentclass[twocolumn]{jarticle}
+\usepackage{jsaiac}
+\usepackage[dvipdfmx,hidelinks]{hyperref}
+% 値、判定、主張の番号は、\schema{名前} で書く。定義は、workflow が formal/claims.json から作る（values.tex）。数を、じかに書かない
+\input{values}
+
+% 題は日本語だけにする。英語の題と連絡先は書かない
+\title{
+\jtitle{（題）}
+}
+
+% 著者と所属は書かない。所属の行を消すと jsaiac.sty が止まるので、空で置く
+\author{}
+\affiliate{}
+
+% 要旨は日本語で書く。要旨の中の \ref は「??」になるので、使わない
+\begin{abstract}
+（要旨）
+\end{abstract}
+
+\begin{document}
+\maketitle
+
+\section{はじめに}
+
+\section{手法}
+
+\section{実験}
+
+\begin{thebibliography}{9}
+\bibitem{schema} この研究のスキーマ: （URL）
+\end{thebibliography}
+
+\end{document}

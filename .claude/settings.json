@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ cd \"$HOME\" && uv run --quiet --no-project --python 3.13 --with-requirements \"$CLAUDE_PROJECT_DIR/formal/verification_mechanism.txt\" python -m formal_first_verification.observation.agent_log_hook; } 2>>\"$HOME/.cache/formal-first-verification/hook-errors.log\" || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ cd \"$HOME\" && uv run --quiet --no-project --python 3.13 --with-requirements \"$CLAUDE_PROJECT_DIR/formal/verification_mechanism.txt\" python -m formal_first_verification.observation.agent_log_hook; } 2>>\"$HOME/.cache/formal-first-verification/hook-errors.log\" || true"
+          }
+        ]
+      }
+    ]
+  }
+}

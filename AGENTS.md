@@ -1,36 +1,47 @@
 # AGENTS.md
 
-This repository is an AIRAS research project. Its record is
-`.research/record.json`, written only through the airas MCP tools
-(`preregister_record`, `update_record`, `append_to_record`). Never edit it
-by hand.
+形式化ファーストの研究の、実験リポジトリ。研究を進める agent は、最初にこのファイルを読む。仕組みの説明は、検証機構の docs（https://github.com/auto-res2/formal-first-verification/tree/main/docs）にある。
 
-## Every claim names its verifier
+## 進め方
 
-A claim is one falsifiable sentence plus the verifier that will judge it.
-The record rejects a claim without `verifier.kind`. Choose one:
+1. 実験コード（`src/`）と実行の設定（`formal/execution.json`）を書いて、commit する。
+2. その commit の番号を `L01` に入れて、宣言（`formal/claims.json`）を書き出し、commit する。宣言は、生成器で書き出す。検証機構の `declaration_generators/` から、いちばん近い研究の生成器を写して直す。
+3. 試運転をする。`run_experiment sanity` → `verify_claims sanity` → `build_paper sanity` → `verify_paper sanity`。通るまで、何度やり直してもよい。
+4. 本番を実行する。`run_experiment full`。1 回だけ。
+5. 検証する。`verify_claims full`。出力（artifact `verified-values`）のスキーマを、そのまま commit する。
+6. 論文（`paper/main.tex`）を書いて commit し、`build_paper full` → `verify_paper full`。出力（artifact `verified-paper`）のスキーマを、そのまま commit する。
 
-| `verifier.kind` | use for | what it checks |
-|---|---|---|
-| `seyval` | machine-learning experiments run on the platform | metrics under `.research/results/<run_id>/` match the platform's stored run outputs |
-| `lean` | mathematical statements | the theorem compiles under the declared toolchain with only the allowed axioms |
-| `llm_judge` | claims neither of the above can judge | a dated model scores the evidence against a rubric file in this repository |
+## 守ること
 
-A claim no verifier can judge is not a claim: rephrase it until one can,
-or drop it.
+- 本番は 1 回だけ。途中で止まっても、やり直さない。止めて、利用者に報告する。
+- 本番を起動した後は、宣言、workflow、hook の設定、検証機構の版（`formal/verification_mechanism.txt`）を変えない。
+- 評価に使うデータの中身を見ない。試しは、試運転の合成データで行う。
+- 実験、検証、論文のビルドは、workflow で動かす。手元で動かした結果は、証拠にしない。
+- 本番の `run-output` は、手元に取り込まない。取り込むのは、検証の出力と、論文の artifact だけ。
+- 鍵の中身を読まない、表示しない。鍵は、リポジトリの secret に置く。
+- 偽の行、値が取れない行、検証不能の行は、そのまま報告する。真にするために、宣言や条件を後から変えない。
+- Lean の命題を足すとき、変えるときは、式を利用者に見せて、了解をもらってからにする。
 
-## Order
+## 宣言の書き方
 
-Claims, criteria and predicted intervals are committed before any pilot or
-full run, on top of the experiment code. Results come back through
-`import_run_outputs` with provenance. Nothing in the record is rewritten to
-fit data later; a refuted claim is a negative result.
+- 主張の文（`explanation`）には、Lean の式が言うことだけを書く。出どころ、解釈、言い換えを足さない。
+- 新しい条件の文は、既にある条件の文の型に揃える。
+- 検証できない条件は、検証不能として置く。真にしない。
 
-Literature enters `.research/sources/` only from CI: `dispatch_literature_fetch`
-fetches query results or exact papers specified by `arxiv_ids` and/or `dois`
-in `fetch_literature.yml`, which commits them onto the branch; pull it, then
-read the sources. Never write `.research/sources/` by hand — the gate compares each source new to the default branch with the
-artifact of the run it claims to come from.
+## 実験コードの書き方
 
-The step-by-step flow is in the `airas` plugin skills (`auto-research`
-first). `get_prompts(step="hypothesis_and_design")` returns the claim shape.
+- 標準の Python と、よく知られたライブラリだけを使う。検証器に合わせた独自の作り（独自の例外のクラスなど）を入れない。
+
+## 論文の書き方
+
+- `paper/main.tex` の骨組みから書く。題は日本語だけ。著者、所属、連絡先は書かない。要旨は日本語で書く。
+- 値は、じかに書かず、埋め込み（`\schema{名前}`）で書く。本文に、数字をじかに書かない。
+- 検証の結果（主張の番号、判定、その件数）は、論文に書かない。検証の結果は、文ごとに持つ情報で、本文に書くものではない。
+  - これまでの生成器には、論文に、メインの主張の判定と、真でない主張の番号を埋め込むことを求める条件（P01 の下の、最後の条件）がある。この決まりと食い違うので、生成器を写すときに、その条件をどうするかを、利用者に聞く。
+- 書けるのは、検証済みのことだけ。書きたいことが増えたら、先に宣言に足して、検証する。この決まりを確かめる検査は、まだ無い。
+- 要旨の中で `\ref` を使わない（「??」になる）。
+- 文は「。」で終える。開発用の版（artifact `paper-review-view`）が、文ごとに番号を付け、埋め込みの無い文を赤にする。
+
+## agent のログ
+
+- hook は、最初の道具の呼び出しから動く。hook が失敗しても、道具の呼び出しは止まらない。始めに道具を 1 回呼んだ後、`$HOME/.cache/formal-first-verification/hook-errors.log` に、新しい行が増えていないことを確かめる。増えていれば、止めて報告する。
