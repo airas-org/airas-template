@@ -1,0 +1,47 @@
+name: verify_paper
+run-name: verify_paper ${{ inputs.mode }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 照合する論文のビルド。full = 本番、sanity = 試運転（仕組みの確認用）
+        type: choice
+        options: [sanity, full]
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Lean を入れる（版は formal/lean/lean-toolchain が決める）
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib のビルド済みのファイルを取得する
+        run: lake exe cache get
+        working-directory: formal/lean
+      # 論文の主張（P01）と、その下の主張を検証する。メインの主張（C01）の結果は、そのまま残す
+      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification verify ${{ inputs.mode }} P01
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # LLM as a judge の鍵。宣言の LLM の名前が rikyu/<名前> なら RIKYU、それ以外は Vercel の AI Gateway
+          RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
+          VERCEL_AI_GATEWAY_API_KEY: ${{ secrets.VERCEL_AI_GATEWAY_API_KEY }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-paper
+          path: |
+            formal/claims.json
+            formal/lean/Spec.lean
+            formal/lean/Specifications.lean
+            formal/lean/Values.lean
+            formal/lean/Theorems.lean
+          if-no-files-found: error
