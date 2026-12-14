@@ -1,20 +1,20 @@
 # AGENTS.md
 
-形式化ファーストの研究の、実験リポジトリ。研究を進める agent は、最初にこのファイルを読む。仕組みの説明は、検証機構の docs（https://github.com/auto-res2/formal-first-verification/tree/main/docs）にある。
+形式化ファーストの研究の、実験リポジトリ。研究を進める agent は、最初にこのファイルを読む。仕組みの説明は、検証機構の docs（https://github.com/auto-res2/lean-first-verification/tree/main/docs）にある。
 
 ## 進め方
 
 1. 実験コード（`src/`）と実行の設定（`formal/execution.json`）を書いて、commit する。
-2. その commit の番号を `L01` に入れて、宣言（`formal/claims.json`）を書き出し、commit する。宣言は、生成器で書き出す。検証機構の `declaration_generators/` から、いちばん近い研究の生成器を写して直す。
-3. 試運転をする。`run_experiment sanity` → `verify_claims sanity` → `build_paper sanity` → `verify_paper sanity`。通るまで、何度やり直してもよい。
+2. その commit の番号を、宣言（`formal/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`formal/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`python -m lean_first_verification lean` で `formal/lean` に写す（commit しない）。
+3. 試運転をする。`run_experiment sanity` → `verify sanity` → `build_paper` → `verify_paper`。通るまで、何度やり直してもよい。
 4. 本番を実行する。`run_experiment full`。1 回だけ。
-5. 検証する。`verify_claims full`。出力（artifact `verified-values`）のスキーマを、そのまま commit する。
-6. 論文（`paper/main.tex`）を書いて commit し、`build_paper full` → `verify_paper full`。出力（artifact `verified-paper`）のスキーマを、そのまま commit する。
+5. 検証する。`verify full`。出力（artifact `judgement`）を、そのまま commit する。
+6. 論文（`paper/main.tex`）と、論文の主張（`formal/lean/PaperClaims.lean`）を書いて commit し、`build_paper` → `verify_paper`。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `formal/judgement.json` を最後に変えた commit の判定を使う。
 
 ## 守ること
 
 - 本番は 1 回だけ。途中で止まっても、やり直さない。止めて、利用者に報告する。
-- 本番を起動した後は、宣言、workflow、hook の設定、検証機構の版（`formal/verification_mechanism.txt`）を変えない。
+- 本番を起動した後は、宣言（`Declarations.lean` と `TargetClaims.lean`）、workflow、hook の設定、検証機構の版（`formal/verification_mechanism.txt`）を変えない。
 - 評価に使うデータの中身を見ない。試しは、試運転の合成データで行う。
 - 実験、検証、論文のビルドは、workflow で動かす。手元で動かした結果は、証拠にしない。
 - 本番の `run-output` は、手元に取り込まない。取り込むのは、検証の出力と、論文の artifact だけ。
@@ -24,7 +24,7 @@
 
 ## 宣言の書き方
 
-- 主張の文（`explanation`）には、Lean の式が言うことだけを書く。出どころ、解釈、言い換えを足さない。
+- C と T の説明（コメント）には、Lean の式が言うことだけを書く。出どころ、解釈、言い換えを足さない。
 - 新しい条件の文は、既にある条件の文の型に揃える。
 - 検証できない条件は、検証不能として置く。真にしない。
 
@@ -35,12 +35,12 @@
 ## 論文の書き方
 
 - `paper/main.tex` の骨組みから書く。題は日本語だけ。著者、所属、連絡先は書かない。要旨は日本語で書く。
-- 値は、じかに書かず、埋め込み（`\schema{名前}`）で書く。本文に、数字をじかに書かない。
+- 文は `\target{節}{文}` で、ターゲット主張の木の節を 1 つ指す。偽の節は `\negtarget{節}{文}` で、「“偽の文” は偽である」のような否定の形で書く。
+- 値は、じかに書かず、埋め込み（`\val{鍵}`）で書く。本文に、数字をじかに書かない。
 - 検証の結果（主張の番号、判定、その件数）は、論文に書かない。検証の結果は、文ごとに持つ情報で、本文に書くものではない。
-  - これまでの生成器には、論文に、メインの主張の判定と、真でない主張の番号を埋め込むことを求める条件（P01 の下の、最後の条件）がある。この決まりと食い違うので、生成器を写すときに、その条件をどうするかを、利用者に聞く。
-- 書けるのは、検証済みのことだけ。書きたいことが増えたら、先に宣言に足して、検証する。この決まりを確かめる検査は、まだ無い。
+- 書けるのは、検証済みのことだけ。書きたいことが増えたら、先にターゲット主張に足して、検証する。
 - 要旨の中で `\ref` を使わない（「??」になる）。
-- 文は「。」で終える。開発用の版（artifact `paper-review-view`）が、文ごとに番号を付け、埋め込みの無い文を赤にする。
+- 文は「。」で終える。開発用の版（artifact `paper` の `review.pdf`）が、文ごとに番号を付け、指す節が真なら黒、偽なら青、ほかは赤にする。
 
 ## agent のログ
 

@@ -17,5 +17,5 @@ if [ -n "$modules" ]; then module load $modules; fi
 export UV_CACHE_DIR=$dir/uv/cache UV_PYTHON_INSTALL_DIR=$dir/uv/python
 curl -LsSf https://astral.sh/uv/0.7.2/install.sh | UV_UNMANAGED_INSTALL=$dir/uv/bin sh >/dev/null
 "$dir/uv/bin/uv" run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt \
-  python -m formal_first_verification run "$mode"
+  python -m lean_first_verification run "$mode"
 echo "run_exit=0"

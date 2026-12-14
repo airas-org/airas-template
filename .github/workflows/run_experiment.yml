@@ -16,8 +16,8 @@ permissions:
 
 jobs:
   run:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    runs-on: ubicloud-standard-8
+    timeout-minutes: 2880
     steps:
       # 宣言が指定する commit を取り出せるように、履歴をすべて取る
       - uses: actions/checkout@v4
@@ -26,8 +26,8 @@ jobs:
 
       - uses: astral-sh/setup-uv@v6
 
-      # どの commit を実行するかは formal/claims.json、その commit で何を用意し、何を実行し、何を残すかは formal/execution.json が決める
-      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification run ${{ inputs.mode }}
+      # どの commit を実行するかは formal/lean/Declarations.lean の declaredCommit、その commit で何を用意し、何を実行し、何を残すかは formal/execution.json が決める
+      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m lean_first_verification run ${{ inputs.mode }}
         env:
           # LLM の API の鍵（実験で LLM を呼ぶとき）。実験のプロセスには渡さず、中継（実験のプロセスの外）だけが使う
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}

@@ -1,14 +1,8 @@
 name: verify_paper
-run-name: verify_paper ${{ inputs.mode }}
+run-name: verify_paper
 
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: 照合する論文のビルド。full = 本番、sanity = 試運転（仕組みの確認用）
-        type: choice
-        options: [sanity, full]
-        required: true
 
 permissions:
   contents: read
@@ -16,9 +10,13 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: ubicloud-standard-4
+    timeout-minutes: 120
     steps:
+      # 論文のビルドの commit と、判定の結果の commit を読むので、履歴をすべて取る
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: astral-sh/setup-uv@v6
 
@@ -31,25 +29,22 @@ jobs:
         run: lake exe cache get
         working-directory: formal/lean
 
-      # 論文の主張（P01）と、その下の主張を検証する。メインの主張（C01）の結果は、そのまま残す
-      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification verify ${{ inputs.mode }} P01
+      # 論文のビルドの最新の run と、判定の結果から PaperCheck を作り、記録に足して、formal/lean/PaperClaims.lean の TP を判定する。
+      # LLM as a judge は RIKYU の kimi-k3.1-pro
+      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m lean_first_verification paper_verify ${{ github.repository }} paper/main.tex rikyu/kimi-k3.1-pro TP
         env:
           GH_TOKEN: ${{ github.token }}
-          # LLM as a judge の鍵。宣言の LLM の名前が rikyu/<名前> なら RIKYU、それ以外は Vercel の AI Gateway
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
-          VERCEL_AI_GATEWAY_API_KEY: ${{ secrets.VERCEL_AI_GATEWAY_API_KEY }}
 
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verified-paper
+          name: paper-judgement
           path: |
-            formal/claims.json
-            formal/lean/Spec.lean
-            formal/lean/Specifications.lean
+            formal/paper_check.json
+            formal/paper_judgement.json
             formal/lean/Values.lean
-            formal/lean/Theorems.lean
-          if-no-files-found: error
+          if-no-files-found: warn
 
   # artifact は保存期間（90 日）で消えるので、終わったらすぐ、ブランチ artifacts へ写す
   # 書き込みの権限は、この job にだけ渡す（上の job は、agent の書いたものを動かすので渡さない）

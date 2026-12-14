@@ -1,7 +1,8 @@
 \documentclass[twocolumn]{jarticle}
 \usepackage{jsaiac}
 \usepackage[dvipdfmx,hidelinks]{hyperref}
-% 値、判定、主張の番号は、\schema{名前} で書く。定義は、workflow が formal/claims.json から作る（values.tex）。数を、じかに書かない
+% 文は \target{節}{文}（偽の節は \negtarget{節}{文}）で、ターゲット主張の木の節を 1 つ指す。値は \val{鍵} で埋め込み、数をじかに書かない。
+% 定義（values.tex）は、workflow が formal/values.json と formal/judgement.json から作る
 \input{values}
 
 % 題は日本語だけにする。英語の題と連絡先は書かない
@@ -28,7 +29,7 @@
 \section{実験}
 
 \begin{thebibliography}{9}
-\bibitem{schema} この研究のスキーマ: （URL）
+\bibitem{repository} この研究のリポジトリ: （URL）
 \end{thebibliography}
 
 \end{document}

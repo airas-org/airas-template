@@ -1,22 +1,15 @@
 name: build_paper
-# run の名前の末尾に mode を入れる。検証器はこれで、どの検証の結果から作った論文かを見分ける
-run-name: build_paper ${{ inputs.mode }}
+run-name: build_paper
 
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: 論文に埋め込む値の元の検証。full = 本番、sanity = 試運転（仕組みの確認用）
-        type: choice
-        options: [sanity, full]
-        required: true
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubicloud-standard-4
     steps:
       - uses: actions/checkout@v4
 
@@ -27,11 +20,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-lang-japanese texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended fonts-ipaexfont
 
-      # 論文（paper/main.tex）が使う埋め込みの定義を、この commit のスキーマ（formal/claims.json）から作る
-      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification paper_values paper/main.tex paper/values.tex
-
-      # 開発用の版（文の番号と、埋め込みの無い文の色分け）。論文のファイルには印を入れず、ここで作る
-      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m formal_first_verification paper_review_view paper/main.tex paper/review.tex
+      # 埋め込みの定義（values.tex）と、埋め込んだ値（embedded.json）と、開発用の版（review.tex）を、この commit の判定の結果（formal/values.json、formal/judgement.json）から作る
+      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m lean_first_verification paper_build paper/main.tex
 
       - name: PDF をビルドする
         working-directory: paper
@@ -48,15 +38,10 @@ jobs:
           path: |
             paper/main.tex
             paper/values.tex
+            paper/embedded.json
             paper/main.pdf
-          if-no-files-found: error
-
-      # 検証器が読むのは、上の paper だけ
-      - uses: actions/upload-artifact@v4
-        with:
-          name: paper-review-view
-          path: |
             paper/review.tex
+            paper/values_review.tex
             paper/review.pdf
           if-no-files-found: error
 
