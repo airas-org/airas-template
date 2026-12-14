@@ -45,9 +45,11 @@ jobs:
           printf '%s\n' "$RIKYU_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
       # 場所が既にあれば、mkdir が失敗して止まる（前の run の残りの上では動かさない）
+      # 送ったファイルのチェックサムは、別の計算機での実行の値（remote_run.json）に入れる
       - name: 作業の場所を新しく作り、リポジトリの束とジョブのスクリプトを送る
         run: |
           git bundle create repo.bundle HEAD --all
+          sha256sum repo.bundle rikyu/run_full.sh | cut -d' ' -f1 | sort > sent_files.txt
           ssh -o BatchMode=yes "$RIKYU" "mkdir -p ffv_runs && mkdir $DIR"
           scp -o BatchMode=yes -q repo.bundle rikyu/run_full.sh "$RIKYU:$DIR/"
 
@@ -58,8 +60,17 @@ jobs:
             "bash -lc 'srun --gpus=1 --ntasks=1 --cpus-per-task=32 --time=00:40:00 --job-name=$JOB_NAME bash \$HOME/$DIR/run_full.sh \$HOME/$DIR $GITHUB_SHA ${{ inputs.mode }}'" \
             2>&1 | tee job.log
 
+      # 計算機の側で固めた記録を持ち帰り、チェックサムを比べられるように、両側の値を run-output/remote_run.json に書く
       - name: 出力を持ち帰る
-        run: ssh -o BatchMode=yes "$RIKYU" "tar -C $DIR/repo -czf - run-output" | tar -xzf -
+        run: |
+          scp -o BatchMode=yes -q "$RIKYU:$DIR/run-output.tar.gz" "$RIKYU:$DIR/remote.json" .
+          tar -xzf run-output.tar.gz
+          python3 - "$(sha256sum run-output.tar.gz | cut -d' ' -f1)" <<'PY'
+          import json, sys
+          remote = json.load(open("remote.json"))
+          sent = open("sent_files.txt").read().split()
+          json.dump(remote | {"sentCodeFiles": sent, "returnedChecksum": sys.argv[1]}, open("run-output/remote_run.json", "w"), indent=1)
+          PY
 
       - uses: actions/upload-artifact@v4
         with:
