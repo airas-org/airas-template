@@ -8,7 +8,7 @@
 |---|---|
 | `.github/workflows/run_experiment.yml` | 実行用の workflow。宣言（`Declarations.lean` の `declaredCommit`）が指定する commit を取り出して実験を実行し、観測したものを、artifact（`run-output`）に入れる |
 | `.github/workflows/verify.yml` | 検証用の workflow。実験の run の artifact と各検証器から記録を組んで `formal/lean/Values.lean` に書き、Lean で、メインの主張（T0）の木を判定し、結果を、artifact（`judgement`）に入れる |
-| `.github/workflows/build_paper.yml` | 論文のビルド用の workflow。論文の埋め込みの定義を、`formal/values.json` と `formal/judgement.json` から作り、PDF と、開発用の版（文の終わりに番号を付け、指す節の判定で色を分けたもの）をビルドして、artifact（`paper`）に入れる |
+| `.github/workflows/build_paper.yml` | 論文のビルド用の workflow。論文の埋め込みの定義を、`formal/values.json` と `formal/declared.json` と `formal/judgement.json` から作り、PDF と、開発用の版（文の終わりに番号を付けたもの）をビルドして、artifact（`paper`）に入れる |
 | `.github/workflows/verify_paper.yml` | 論文の検証用の workflow。Lean で、論文の主張（`PaperClaims.lean` の TP）を判定し、結果を、artifact（`paper-judgement`）に入れる |
 | `.github/workflows/run_route.yml`、`rikyu/run_full.sh` | RIKYU の計算ノードで、検証機構の run を動かす経路の試し |
 | `.github/workflows/save_artifacts.yml` | 各 workflow の artifact を、終わったらすぐ、ブランチ `artifacts` に写す |

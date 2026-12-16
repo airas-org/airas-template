@@ -8,7 +8,7 @@
 2. その commit の番号を、宣言（`formal/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`formal/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`python -m lean_first_verification lean` で `formal/lean` に写す（commit しない）。
 3. 試運転をする。`run_experiment sanity` → `verify sanity` → `build_paper` → `verify_paper`。通るまで、何度やり直してもよい。
 4. 本番を実行する。`run_experiment full`。1 回だけ。
-5. 検証する。`verify full`。出力（artifact `judgement`）を、そのまま commit する。
+5. 検証する。`verify full`。出力（artifact `judgement`。`formal/declared.json` を含む）を、そのまま commit する。
 6. 論文（`paper/main.tex`）と、論文の主張（`formal/lean/PaperClaims.lean`）を書いて commit し、`build_paper` → `verify_paper`。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `formal/judgement.json` を最後に変えた commit の判定を使う。
 
 ## 守ること
@@ -36,11 +36,14 @@
 
 - `paper/main.tex` の骨組みから書く。題は日本語だけ。著者、所属、連絡先は書かない。要旨は日本語で書く。
 - 文は `\target{節}{文}` で、ターゲット主張の木の節を 1 つ指す。偽の節は `\negtarget{節}{文}` で、「“偽の文” は偽である」のような否定の形で書く。
-- 値は、じかに書かず、埋め込み（`\val{鍵}`）で書く。本文に、数字をじかに書かない。
+- 値は、じかに書かず、埋め込みで書く。本文に、数字をじかに書かない。
+  - 何を使ったか（モデル、設定値、件数など）は、宣言の値（`\decl{鍵}`。鍵は `formal/declared.json` の欄）で書く。予定と違えば C が偽になり、否定の文に宣言の値が残る。
+  - 宣言の値は、その宣言を使う C（か、その C を下に持つ T）を指す文にだけ書く。
+  - 宣言に値の無い結果（評価指標の集計値など）は、記録の値（`\val{鍵}`。鍵は `formal/values.json` の欄）で書く。
 - 検証の結果（主張の番号、判定、その件数）は、論文に書かない。検証の結果は、文ごとに持つ情報で、本文に書くものではない。
 - 書けるのは、検証済みのことだけ。書きたいことが増えたら、先にターゲット主張に足して、検証する。
 - 要旨の中で `\ref` を使わない（「??」になる）。
-- 文は「。」で終える。開発用の版（artifact `paper` の `review.pdf`）が、文ごとに番号を付け、指す節が真なら黒、偽なら青、ほかは赤にする。
+- 文は「。」で終える。開発用の版（artifact `paper` の `review.pdf`）が、文ごとに番号を付け、指す節が決まらないときと、木に無いときだけ赤にする。
 
 ## agent のログ
 
