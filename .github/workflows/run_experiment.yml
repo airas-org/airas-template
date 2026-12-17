@@ -14,38 +14,38 @@ on:
 permissions:
   contents: read
 
+# 実験を動かす計算機は、リポジトリの変数 EXPERIMENT_MACHINE で 1 つ選ぶ（無ければ runner）。
+# 計算機を増やすときは、experiment_on_<名前>.yml を足し、下の machine の名前の並びと、jobs と、save の needs に 1 つずつ足す
 jobs:
-  run:
-    # 実験を動かすランナー。研究が宣言した計算機（GPU のあるセルフホストランナーなど）を、リポジトリの変数で選ぶ
-    runs-on: ${{ vars.EXPERIMENT_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 2880
+  # 知らない名前なら、実験を動かさずに失敗させる（何も動かない full の run が、1 回だけの本番を使ってしまうため）
+  machine:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
-      # 宣言が指定する commit を取り出せるように、履歴をすべて取る
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: astral-sh/setup-uv@v6
-
-      # どの commit を実行するかは verification/lean/Declarations.lean の declaredCommit、その commit で何を用意し、何を実行し、何を残すかは verification/execution.json が決める
-      # 推論サーバーの環境モジュールは、セルフホストランナーで宣言したときだけ読み込む（GitHub のランナーには宣言しない）
       - run: |
-          source .github/scripts/load_modules.sh
-          uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verifiers run ${{ inputs.mode }}
+          case "$MACHINE" in runner|rikyu) ;; *) echo "知らない計算機: $MACHINE"; exit 1 ;; esac
         env:
-          # LLM の API の鍵（実験で LLM を呼ぶとき）。実験のプロセスには渡さず、中継（実験のプロセスの外）だけが使う
-          RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
+          MACHINE: ${{ vars.EXPERIMENT_MACHINE || 'runner' }}
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: run-output
-          path: run-output/
-          if-no-files-found: error
+  runner:
+    needs: machine
+    if: (vars.EXPERIMENT_MACHINE || 'runner') == 'runner'
+    uses: ./.github/workflows/experiment_on_runner.yml
+    with:
+      mode: ${{ inputs.mode }}
+    secrets: inherit
+
+  rikyu:
+    needs: machine
+    if: vars.EXPERIMENT_MACHINE == 'rikyu'
+    uses: ./.github/workflows/experiment_on_rikyu.yml
+    with:
+      mode: ${{ inputs.mode }}
+    secrets: inherit
 
   # artifact は保存期間（90 日）で消えるので、終わったらすぐ、ブランチ artifacts へ写す
   # 書き込みの権限は、この job にだけ渡す（上の job は、agent の書いたものを動かすので渡さない）
   save:
-    needs: run
+    needs: [runner, rikyu]
     if: always()
     permissions:
       contents: write

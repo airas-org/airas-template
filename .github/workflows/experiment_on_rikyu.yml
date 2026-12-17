@@ -1,16 +1,13 @@
-name: run_route
-# RIKYU の計算ノードで、検証機構の run を動かす経路の試し（合成の小さな実験。SciGym のデータは使わない）。
-# runner が、この run のための作業の場所を RIKYU の $HOME に新しく作り、リポジトリの束を送る。計算ノード（Slurm）で、
+name: experiment_on_rikyu
+# RIKYU の計算ノード（Slurm）で、検証機構の run を動かす。run_experiment.yml から呼ぶ。
+# runner が、この run のための作業の場所を RIKYU の $HOME に新しく作り、リポジトリの束を送る。計算ノードで、
 # 起動された commit を取り出して run を動かし、run-output を持ち帰って artifact にする。作業の場所は、最後に消す
-run-name: run_route ${{ inputs.mode }}
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       mode:
-        description: full = 本番、sanity = 合成データでの試運転
-        type: choice
-        options: [sanity, full]
+        type: string
         required: true
 
 permissions:
@@ -109,13 +106,3 @@ jobs:
       - name: ジョブと作業の場所を消す
         if: always()
         run: ssh -o BatchMode=yes "$RIKYU" "bash -lc 'scancel -u \$USER --name=$JOB_NAME'; rm -rf $DIR $DIR.log; rmdir ffv_runs 2>/dev/null || true"
-
-  # artifact は保存期間（90 日）で消えるので、終わったらすぐ、ブランチ artifacts へ写す
-  # 書き込みの権限は、この job にだけ渡す（上の job は、agent の書いたものを動かすので渡さない）
-  save:
-    needs: run
-    if: always()
-    permissions:
-      contents: write
-      actions: read
-    uses: ./.github/workflows/save_artifacts.yml
