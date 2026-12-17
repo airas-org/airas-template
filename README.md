@@ -20,6 +20,7 @@
 | `verification/lean/` | Lean のプロジェクトの設定（Lean の版、Mathlib の版、ライブラリ） |
 | `paper/templates/` | 論文の様式。`jsai`（人工知能学会。題は日本語だけで、著者、所属、連絡先は書かない。要旨は日本語で書く）、`agents4science_2025`、`iclr2024`、`mdpi`。論文のビルドの workflow が組めるのは、今は `jsai` だけ（platex） |
 | `src/` | 実験コードの置き場（言語は問わない） |
+| `examples/execution/` | 実行の設定（`verification/execution.json`）の例と、欄の説明 |
 | `Dockerfile` | 実験の環境のひな形（まだ workflow からは使わない） |
 
 検証機構の commit は、`verification/airas_version.txt` の 1 行にだけ書いてある。上げるときは、この 1 行を変える。

@@ -4,7 +4,7 @@
 
 ## 進め方
 
-1. 実験コード（`src/`）と実行の設定（`verification/execution.json`）を書いて、commit する。
+1. 実験コード（`src/`）と実行の設定（`verification/execution.json`）を書いて、commit する。実行の設定の例と欄の説明は `examples/execution/`。
 2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`python -m lean_first_verification lean` で `verification/lean` に写す（commit しない）。
 3. 試運転をする。`run_experiment sanity` → `verify sanity` → `build_paper` → `verify_paper`。通るまで、何度やり直してもよい。
 4. 本番を実行する。`run_experiment full`。1 回だけ。
