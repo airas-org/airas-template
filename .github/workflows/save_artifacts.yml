@@ -1,6 +1,8 @@
 name: save_artifacts
 # 呼んだ run の artifact を、zip のまま、このリポジトリのブランチ artifacts に写す。
 # artifact は保存期間（90 日）が過ぎると消え、GitHub が記録した digest も一緒に消えるため
+# main には入れない。agent が main を pull するたびに本番の run-output が手元に届き（手元に持ってこない決まりが守れない）、
+# agent の push ともぶつかり（強制 push は、論文の検証が main の書き換えとして数える）、大きな zip が main の履歴に残るため
 
 on:
   workflow_call:
