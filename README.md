@@ -10,7 +10,8 @@
 | `.github/workflows/verify.yml` | 検証用の workflow。実験の run の artifact と各検証器から記録を組んで `formal/lean/Values.lean` に書き、Lean で、メインの主張（T0）の木を判定し、結果を、artifact（`judgement`）に入れる |
 | `.github/workflows/build_paper.yml` | 論文のビルド用の workflow。論文の埋め込みの定義を、`formal/values.json` と `formal/declared.json` と `formal/judgement.json` から作り、PDF と、開発用の版（文の終わりに番号を付けたもの）をビルドして、artifact（`paper`）に入れる |
 | `.github/workflows/verify_paper.yml` | 論文の検証用の workflow。Lean で、論文の主張（`PaperClaims.lean` の TP）を判定し、結果を、artifact（`paper-judgement`）に入れる |
-| `.github/workflows/run_route.yml`、`rikyu/run_full.sh` | RIKYU の計算ノードで、検証機構の run を動かす経路の試し |
+| `.github/workflows/run_route.yml`、`.github/scripts/slurm_job.sh` | RIKYU の計算ノードで、検証機構の run を動かす経路の試し |
+| `.github/scripts/load_modules.sh` | 推論サーバーの宣言の環境モジュールを読み込む（RIKYU のジョブと、セルフホストランナーでの実験） |
 | `.github/workflows/save_artifacts.yml` | 各 workflow の artifact を、終わったらすぐ、ブランチ `artifacts` に写す |
 | `AGENTS.md` | 研究を進める agent が、最初に読むもの（進め方と、守ること）。`CLAUDE.md` は、これを読むよう指すだけ |
 | `.claude/settings.json` | agent の hook の設定。道具を使う前と、応答を終えるときに、ログの増えた分（生ログ）と、ハッシュチェーンの値を、このリポジトリのブランチ `agent-log` に足す |

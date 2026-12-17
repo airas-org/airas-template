@@ -49,16 +49,16 @@ jobs:
       - name: 作業の場所を新しく作り、リポジトリの束とジョブのスクリプトを送る
         run: |
           git bundle create repo.bundle HEAD --all
-          sha256sum repo.bundle rikyu/run_full.sh | cut -d' ' -f1 | sort > sent_files.txt
+          sha256sum repo.bundle .github/scripts/slurm_job.sh | cut -d' ' -f1 | sort > sent_files.txt
           ssh -o BatchMode=yes "$RIKYU" "mkdir -p ffv_runs && mkdir $DIR"
-          scp -o BatchMode=yes -q repo.bundle rikyu/run_full.sh "$RIKYU:$DIR/"
+          scp -o BatchMode=yes -q repo.bundle .github/scripts/slurm_job.sh "$RIKYU:$DIR/"
 
       # Slurm は、ログインシェル（bash -lc）からでないと設定を読めない。ジョブは batch で出し（接続が切れても止まらない）、終わるまで 1 分ごとに状態を見る
       # ジョブのログは、作業の場所の外（<場所>.log）に書く。中に書くと、ジョブの最初に数える、作業の場所の最初のファイルに入る
       # 資源（GPU、CPU、メモリ、時間）は、研究ごとに実験に合わせて決める
       - name: 計算ノードで run を動かす
         run: |
-          job=$(ssh -o BatchMode=yes "$RIKYU" "bash -lc 'sbatch --parsable --gpus=1 --ntasks=1 --cpus-per-task=32 --time=00:40:00 --job-name=$JOB_NAME --output=\$HOME/$DIR.log \$HOME/$DIR/run_full.sh \$HOME/$DIR $GITHUB_SHA ${{ inputs.mode }}'")
+          job=$(ssh -o BatchMode=yes "$RIKYU" "bash -lc 'sbatch --parsable --gpus=1 --ntasks=1 --cpus-per-task=32 --time=00:40:00 --job-name=$JOB_NAME --output=\$HOME/$DIR.log \$HOME/$DIR/slurm_job.sh \$HOME/$DIR $GITHUB_SHA ${{ inputs.mode }}'")
           echo "slurm job $job"
           state=PENDING
           while case "$state" in PENDING|RUNNING|CONFIGURING|COMPLETING|REQUEUED|RESIZING|SUSPENDED|"") true;; *) false;; esac; do
