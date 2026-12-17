@@ -1,6 +1,6 @@
-# airas-template（lean-first ブランチ）
+# airas-template（develop ブランチ）
 
-形式化ファーストの研究の、実験リポジトリのテンプレート。検証機構は [lean-first-verification](https://github.com/auto-res2/lean-first-verification) にあり、ここでは、commit を指定して使う。
+形式化ファーストの研究の、実験リポジトリのテンプレート。検証機構は [airas](https://github.com/airas-org/airas) の `backend/src/airas/verifiers/` にあり、ここでは、commit を指定して使う。
 
 ## 入っているもの
 

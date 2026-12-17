@@ -39,9 +39,9 @@ jobs:
       # 実験の run の artifact と各検証器から記録を組んで formal/lean/Values.lean に書き、T0 の木を判定して formal/judgement.json に書く。
       # 宣言の値（論文の \decl{鍵} が引く）を formal/declared.json に書く。
       # LLM as a judge は RIKYU の kimi-k3.1-pro。工程をつなぐ部分のファイルは src/run_experiment.py
-      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m lean_first_verification verify ${{ inputs.mode }} ${{ github.repository }} T0 rikyu/kimi-k3.1-pro src/run_experiment.py
+      - run: uv run --no-project --python 3.12 --with-requirements formal/verification_mechanism.txt python -m airas.verifiers verify ${{ inputs.mode }} ${{ github.repository }} T0 rikyu/kimi-k3.1-pro src/run_experiment.py
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_PERSONAL_ACCESS_TOKEN: ${{ github.token }}
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
 
       - if: always()
@@ -53,6 +53,8 @@ jobs:
             formal/values.json
             formal/declared.json
             formal/values_errors.json
+            formal/lean/Observations.lean
+            formal/lean/Checks.lean
             formal/lean/Values.lean
           if-no-files-found: warn
 

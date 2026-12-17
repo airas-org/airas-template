@@ -32,9 +32,9 @@ jobs:
 
       # 論文のビルドの最新の run と、判定の結果から PaperCheck を作り、記録に足して、formal/lean/PaperClaims.lean の TP を判定する。
       # LLM as a judge は RIKYU の kimi-k3.1-pro
-      - run: uv run --no-project --python 3.13 --with-requirements formal/verification_mechanism.txt python -m lean_first_verification paper_verify ${{ github.repository }} paper/main.tex rikyu/kimi-k3.1-pro TP
+      - run: uv run --no-project --python 3.12 --with-requirements formal/verification_mechanism.txt python -m airas.verifiers paper_verify ${{ github.repository }} paper/main.tex rikyu/kimi-k3.1-pro TP
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_PERSONAL_ACCESS_TOKEN: ${{ github.token }}
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
 
       - if: always()

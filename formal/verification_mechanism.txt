@@ -1,1 +1,1 @@
-lean-first-verification @ git+https://github.com/auto-res2/lean-first-verification@9720d254c47641cf3405eb978f17b981e77af583
+airas @ git+https://github.com/airas-org/airas@5cca2a8b47344bb1b92314c6a16a637f90c673eb#subdirectory=backend

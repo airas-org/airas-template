@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "{ cd \"$HOME\" && uv run --quiet --no-project --python 3.13 --with-requirements \"$CLAUDE_PROJECT_DIR/formal/verification_mechanism.txt\" python -m lean_first_verification.observation.agent_log_hook; } 2>>\"$HOME/.cache/formal-first-verification/hook-errors.log\" || true"
+            "command": "{ cd \"$HOME\" && uv run --quiet --no-project --python 3.12 --with-requirements \"$CLAUDE_PROJECT_DIR/formal/verification_mechanism.txt\" python -m airas.verifiers.agent_log.agent_log_hook; } 2>>\"$HOME/.cache/formal-first-verification/hook-errors.log\" || true"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "{ cd \"$HOME\" && uv run --quiet --no-project --python 3.13 --with-requirements \"$CLAUDE_PROJECT_DIR/formal/verification_mechanism.txt\" python -m lean_first_verification.observation.agent_log_hook; } 2>>\"$HOME/.cache/formal-first-verification/hook-errors.log\" || true"
+            "command": "{ cd \"$HOME\" && uv run --quiet --no-project --python 3.12 --with-requirements \"$CLAUDE_PROJECT_DIR/formal/verification_mechanism.txt\" python -m airas.verifiers.agent_log.agent_log_hook; } 2>>\"$HOME/.cache/formal-first-verification/hook-errors.log\" || true"
           }
         ]
       }

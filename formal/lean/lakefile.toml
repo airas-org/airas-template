@@ -21,6 +21,12 @@ name = "TargetClaims"
 name = "Judge"
 
 [[lean_lib]]
+name = "Observations"
+
+[[lean_lib]]
+name = "Checks"
+
+[[lean_lib]]
 name = "Values"
 
 [[lean_lib]]
