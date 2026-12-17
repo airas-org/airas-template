@@ -25,8 +25,7 @@ ENV/
 # uv cache
 .uv-cache/
 
-# Results and logs
-.research/results/**
+# Logs
 *.log
 
 # IDE
@@ -44,5 +43,5 @@ Thumbs.db
 *.pem
 *.key
 
-# Lean build outputs (lean/.lake is rebuilt inside the image)
-lean/.lake/
+# Lean build outputs
+verification/lean/.lake/

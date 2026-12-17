@@ -20,8 +20,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-lang-japanese texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended fonts-ipaexfont
 
-      # 埋め込みの定義（values.tex）と、埋め込んだ値（embedded.json）と、開発用の版（review.tex）を、この commit の判定の結果（formal/values.json、formal/declared.json、formal/judgement.json）から作る
-      - run: uv run --no-project --python 3.12 --with-requirements formal/verification_mechanism.txt python -m airas.verifiers paper_build paper/main.tex
+      # 埋め込みの定義（values.tex）と、埋め込んだ値（embedded.json）と、開発用の版（review.tex）を、この commit の判定の結果（verification/values.json、verification/declared.json、verification/judgement.json）から作る
+      - run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verifiers paper_build paper/main.tex
 
       - name: PDF をビルドする
         working-directory: paper

@@ -4,17 +4,17 @@
 
 ## 進め方
 
-1. 実験コード（`src/`）と実行の設定（`formal/execution.json`）を書いて、commit する。
-2. その commit の番号を、宣言（`formal/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`formal/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`python -m lean_first_verification lean` で `formal/lean` に写す（commit しない）。
+1. 実験コード（`src/`）と実行の設定（`verification/execution.json`）を書いて、commit する。
+2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`python -m lean_first_verification lean` で `verification/lean` に写す（commit しない）。
 3. 試運転をする。`run_experiment sanity` → `verify sanity` → `build_paper` → `verify_paper`。通るまで、何度やり直してもよい。
 4. 本番を実行する。`run_experiment full`。1 回だけ。
-5. 検証する。`verify full`。出力（artifact `judgement`。`formal/declared.json` を含む）を、そのまま commit する。
-6. 論文（`paper/main.tex`）と、論文の主張（`formal/lean/PaperClaims.lean`）を書いて commit し、`build_paper` → `verify_paper`。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `formal/judgement.json` を最後に変えた commit の判定を使う。
+5. 検証する。`verify full`。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。
+6. 論文（`paper/main.tex`）と、論文の主張（`verification/lean/PaperClaims.lean`）を書いて commit し、`build_paper` → `verify_paper`。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `verification/judgement.json` を最後に変えた commit の判定を使う。
 
 ## 守ること
 
 - 本番は 1 回だけ。途中で止まっても、やり直さない。止めて、利用者に報告する。
-- 本番を起動した後は、宣言（`Declarations.lean` と `TargetClaims.lean`）、workflow、hook の設定、検証機構の版（`formal/verification_mechanism.txt`）を変えない。
+- 本番を起動した後は、宣言（`Declarations.lean` と `TargetClaims.lean`）、workflow、hook の設定、検証機構の版（`verification/airas_version.txt`）を変えない。
 - 評価に使うデータの中身を見ない。試しは、試運転の合成データで行う。
 - 実験、検証、論文のビルドは、workflow で動かす。手元で動かした結果は、証拠にしない。
 - 本番の `run-output` は、手元に取り込まない。取り込むのは、検証の出力と、論文の artifact だけ。
@@ -34,12 +34,12 @@
 
 ## 論文の書き方
 
-- `paper/main.tex` の骨組みから書く。題は日本語だけ。著者、所属、連絡先は書かない。要旨は日本語で書く。
+- `paper/templates/jsai/` の `main.tex` と `jsaiac.sty` を `paper/` に写し、その骨組みから書く。題は日本語だけ。著者、所属、連絡先は書かない。要旨は日本語で書く。
 - 文は `\target{節}{文}` で、ターゲット主張の木の節を 1 つ指す。偽の節は `\negtarget{節}{文}` で、「“偽の文” は偽である」のような否定の形で書く。
 - 値は、じかに書かず、埋め込みで書く。本文に、数字をじかに書かない。
-  - 何を使ったか（モデル、設定値、件数など）は、宣言の値（`\decl{鍵}`。鍵は `formal/declared.json` の欄）で書く。予定と違えば C が偽になり、否定の文に宣言の値が残る。
+  - 何を使ったか（モデル、設定値、件数など）は、宣言の値（`\decl{鍵}`。鍵は `verification/declared.json` の欄）で書く。予定と違えば C が偽になり、否定の文に宣言の値が残る。
   - 宣言の値は、その宣言を使う C（か、その C を下に持つ T）を指す文にだけ書く。
-  - 宣言に値の無い結果（評価指標の集計値など）は、記録の値（`\val{鍵}`。鍵は `formal/values.json` の欄）で書く。
+  - 宣言に値の無い結果（評価指標の集計値など）は、記録の値（`\val{鍵}`。鍵は `verification/values.json` の欄）で書く。
 - 検証の結果（主張の番号、判定、その件数）は、論文に書かない。検証の結果は、文ごとに持つ情報で、本文に書くものではない。
 - 書けるのは、検証済みのことだけ。書きたいことが増えたら、先にターゲット主張に足して、検証する。
 - 要旨の中で `\ref` を使わない（「??」になる）。

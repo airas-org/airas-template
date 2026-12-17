@@ -21,18 +21,18 @@ jobs:
 
       - uses: astral-sh/setup-uv@v6
 
-      - name: Lean を入れる（版は formal/lean/lean-toolchain が決める）
+      - name: Lean を入れる（版は verification/lean/lean-toolchain が決める）
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Mathlib のビルド済みのファイルを取得する
         run: lake exe cache get
-        working-directory: formal/lean
+        working-directory: verification/lean
 
-      # 論文のビルドの最新の run と、判定の結果から PaperCheck を作り、記録に足して、formal/lean/PaperClaims.lean の TP を判定する。
+      # 論文のビルドの最新の run と、判定の結果から PaperCheck を作り、記録に足して、verification/lean/PaperClaims.lean の TP を判定する。
       # LLM as a judge は RIKYU の kimi-k3.1-pro
-      - run: uv run --no-project --python 3.12 --with-requirements formal/verification_mechanism.txt python -m airas.verifiers paper_verify ${{ github.repository }} paper/main.tex rikyu/kimi-k3.1-pro TP
+      - run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verifiers paper_verify ${{ github.repository }} paper/main.tex rikyu/kimi-k3.1-pro TP
         env:
           GH_PERSONAL_ACCESS_TOKEN: ${{ github.token }}
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
@@ -42,9 +42,9 @@ jobs:
         with:
           name: paper-judgement
           path: |
-            formal/paper_check.json
-            formal/paper_judgement.json
-            formal/lean/Values.lean
+            verification/paper_check.json
+            verification/paper_judgement.json
+            verification/lean/Values.lean
           if-no-files-found: warn
 
   # artifact は保存期間（90 日）で消えるので、終わったらすぐ、ブランチ artifacts へ写す
