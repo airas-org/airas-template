@@ -31,11 +31,12 @@ jobs:
         working-directory: verification/lean
 
       # 論文のビルドの最新の run と、判定の結果から PaperCheck を作り、記録に足して、verification/lean/PaperClaims.lean の TP を判定する。
-      # LLM as a judge は RIKYU の kimi-k3.1-pro
-      - run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verifiers paper_verify ${{ github.repository }} paper/main.tex rikyu/kimi-k3.1-pro TP
+      # LLM as a judge のモデルは、リポジトリの変数 LLM_JUDGE_MODEL（無ければ RIKYU の kimi-k3.1-pro）
+      - run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verifiers paper_verify ${{ github.repository }} paper/main.tex ${{ vars.LLM_JUDGE_MODEL || 'rikyu/kimi-k3.1-pro' }} TP
         env:
           GH_PERSONAL_ACCESS_TOKEN: ${{ github.token }}
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
+          VERCEL_AI_GATEWAY_API_KEY: ${{ secrets.VERCEL_AI_GATEWAY_API_KEY }}
 
       - if: always()
         uses: actions/upload-artifact@v4

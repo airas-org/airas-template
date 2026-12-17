@@ -18,7 +18,8 @@ permissions:
 
 jobs:
   run:
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    # SSH で入って待つだけなので、検証より小さいランナーでよい
+    runs-on: ${{ vars.RIKYU_RUNNER || vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 350
     # 既定の bash は pipefail が無く、tee の後ろでジョブの失敗が消えるので、明示する
     defaults:
