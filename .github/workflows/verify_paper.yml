@@ -1,8 +1,11 @@
 name: verify_paper
-run-name: verify_paper
+# 論文のビルドが成功したら、自動で動く。agent には起動させない（呼ばない、呼ぶ時を選ぶ、回し直す、を無くすため）
+run-name: verify_paper (${{ github.event.workflow_run.display_title }})
 
 on:
-  workflow_dispatch:
+  workflow_run:
+    workflows: [build_paper]
+    types: [completed]
 
 permissions:
   contents: read
@@ -10,6 +13,7 @@ permissions:
 
 jobs:
   verify:
+    if: github.event.workflow_run.conclusion == 'success'
     # 判定は C ごとに Lean を同時に動かす（コアの数だけ）。大きな記録の組み立てと判定に、時間とメモリを取る
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 2880
@@ -52,7 +56,7 @@ jobs:
   # 書き込みの権限は、この job にだけ渡す（上の job は、agent の書いたものを動かすので渡さない）
   save:
     needs: verify
-    if: always()
+    if: always() && github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: write
       actions: read

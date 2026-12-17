@@ -1,14 +1,11 @@
 name: verify
-run-name: verify ${{ inputs.mode }}
+# 実験の run（試運転か本番）が成功したら、自動で動く。agent には起動させない（呼ばない、呼ぶ時を選ぶ、回し直す、を無くすため）
+run-name: verify (${{ github.event.workflow_run.display_title }})
 
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: 値の元にする実験の run。full = 本番、sanity = 試運転（仕組みの確認用）
-        type: choice
-        options: [sanity, full]
-        required: true
+  workflow_run:
+    workflows: [run_experiment]
+    types: [completed]
 
 permissions:
   contents: read
@@ -16,6 +13,7 @@ permissions:
 
 jobs:
   verify:
+    if: github.event.workflow_run.conclusion == 'success'
     # 判定は C ごとに Lean を同時に動かす（コアの数だけ）。大きな記録の組み立てと判定に、時間とメモリを取る
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 2880
@@ -26,6 +24,16 @@ jobs:
           fetch-depth: 0
 
       - uses: astral-sh/setup-uv@v6
+
+      # mode は、実験の run の名前の末尾（run_experiment <mode>）から取る
+      - name: 実験の run の mode を読む
+        id: mode
+        env:
+          TITLE: ${{ github.event.workflow_run.display_title }}
+        run: |
+          mode=${TITLE##* }
+          case "$mode" in sanity|full) ;; *) echo "mode が読めない: $TITLE"; exit 1 ;; esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
 
       - name: Lean を入れる（版は verification/lean/lean-toolchain が決める）
         run: |
@@ -39,7 +47,7 @@ jobs:
       # 実験の run の artifact と各検証器から記録を組んで verification/lean/Values.lean に書き、T0 の木を判定して verification/judgement.json に書く。
       # 宣言の値（論文の \decl{鍵} が引く）を verification/declared.json に書く。
       # LLM as a judge のモデルは、リポジトリの変数 LLM_JUDGE_MODEL（無ければ RIKYU の kimi-k3.1-pro）。工程をつなぐ部分のファイルは src/run_experiment.py
-      - run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verifiers verify ${{ inputs.mode }} ${{ github.repository }} T0 ${{ vars.LLM_JUDGE_MODEL || 'rikyu/kimi-k3.1-pro' }} src/run_experiment.py
+      - run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verifiers verify ${{ steps.mode.outputs.mode }} ${{ github.repository }} T0 ${{ vars.LLM_JUDGE_MODEL || 'rikyu/kimi-k3.1-pro' }} src/run_experiment.py
         env:
           GH_PERSONAL_ACCESS_TOKEN: ${{ github.token }}
           RIKYU_API_KEY: ${{ secrets.RIKYU_API_KEY }}
@@ -63,7 +71,7 @@ jobs:
   # 書き込みの権限は、この job にだけ渡す（上の job は、agent の書いたものを動かすので渡さない）
   save:
     needs: verify
-    if: always()
+    if: always() && github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: write
       actions: read

@@ -6,14 +6,15 @@
 
 1. 実験コード（`src/`）と実行の設定（`verification/execution.json`）を書いて、commit する。実行の設定の例と欄の説明は `examples/execution/`。
 2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`python -m lean_first_verification lean` で `verification/lean` に写す（commit しない）。
-3. 試運転をする。`run_experiment sanity` → `verify sanity` → `build_paper` → `verify_paper`。通るまで、何度やり直してもよい。
+3. 試運転をする。`run_experiment sanity` を起動する（成功すると `verify` が自動で動く）。`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。通るまで、何度やり直してもよい。
 4. 本番を実行する。`run_experiment full`。1 回だけ。
-5. 検証する。`verify full`。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。
-6. 論文（`paper/main.tex`）と、論文の主張（`verification/lean/PaperClaims.lean`）を書いて commit し、`build_paper` → `verify_paper`。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `verification/judgement.json` を最後に変えた commit の判定を使う。
+5. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。
+6. 論文（`paper/main.tex`）と、論文の主張（`verification/lean/PaperClaims.lean`）を書いて commit し、`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `verification/judgement.json` を最後に変えた commit の判定を使う。
 
 ## 守ること
 
 - 本番は 1 回だけ。途中で止まっても、やり直さない。止めて、利用者に報告する。
+- 検証（`verify`、`verify_paper`）は、自動で動く。自分で起動したり、やり直したりしない。
 - 本番を起動した後は、宣言（`Declarations.lean` と `TargetClaims.lean`）、workflow、hook の設定、検証機構の版（`verification/airas_version.txt`）を変えない。
 - 評価に使うデータの中身を見ない。試しは、試運転の合成データで行う。
 - 実験、検証、論文のビルドは、workflow で動かす。手元で動かした結果は、証拠にしない。
