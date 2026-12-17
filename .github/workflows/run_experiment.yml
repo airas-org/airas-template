@@ -16,7 +16,8 @@ permissions:
 
 jobs:
   run:
-    runs-on: ubicloud-standard-8
+    # 実験を動かすランナー。研究が宣言した計算機（GPU のあるセルフホストランナーなど）を、リポジトリの変数で選ぶ
+    runs-on: ${{ vars.EXPERIMENT_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 2880
     steps:
       # 宣言が指定する commit を取り出せるように、履歴をすべて取る

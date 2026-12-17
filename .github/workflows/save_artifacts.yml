@@ -7,7 +7,7 @@ on:
 
 jobs:
   save:
-    runs-on: ubicloud-standard-2
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     # 既定の bash は pipefail が無く、パイプの途中の失敗が消えるので、明示する
     defaults:
       run:

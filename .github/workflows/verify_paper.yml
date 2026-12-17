@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify:
     # 判定は C ごとに Lean を同時に動かす（コアの数だけ）。大きな記録の組み立てと判定に、時間とメモリを取る
-    runs-on: ubicloud-standard-8
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 2880
     steps:
       # 論文のビルドの commit と、判定の結果の commit を読むので、履歴をすべて取る

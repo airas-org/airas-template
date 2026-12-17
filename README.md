@@ -30,6 +30,8 @@
 | 実行の設定 | `formal/execution.json` |
 | 実験コードと、その依存 | `src/`、`pyproject.toml`、`uv.lock` |
 | 論文の中身 | `paper/main.tex` |
+| 実験を動かすランナー | リポジトリの変数 `EXPERIMENT_RUNNER`（無ければ `ubuntu-latest`） |
+| 検証、論文、保存を動かすランナー | リポジトリの変数 `RUNNER`（無ければ `ubuntu-latest`）。研究者が手を入れられる計算機にはしない |
 | LLM の鍵（LLM as a judge を使うとき、実験で LLM を呼ぶとき） | リポジトリの secret（`RIKYU_API_KEY` か `VERCEL_AI_GATEWAY_API_KEY`。実験で呼ぶ鍵は、中継だけが使う） |
 
 ## 始め方
