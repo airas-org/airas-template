@@ -1,0 +1,125 @@
+{
+  "setup_command": [
+    "uv",
+    "sync",
+    "--frozen",
+    "--python",
+    "3.12"
+  ],
+  "command": [
+    ".venv/bin/python",
+    "src/run_experiment.py"
+  ],
+  "code_paths": [
+    "src"
+  ],
+  "parallelism": {
+    "threadCount": 8,
+    "processCount": 4,
+    "gpuCount": 0
+  },
+  "datasets": [
+    {
+      "name": "scigym-small",
+      "kind": "parquet",
+      "location": "https://huggingface.co/datasets/h4duan/scigym-sbml/resolve/dbb10c12a33427e8e05ebbac66de690c65b6acae/data/small-00000-of-00001.parquet",
+      "path": "data/small.parquet",
+      "instance_column": "folder_name",
+      "files": [
+        {
+          "column": "partial",
+          "name": "partial.xml",
+          "places": []
+        },
+        {
+          "column": "truth_xml",
+          "name": "truth.xml",
+          "places": [],
+          "test": true
+        },
+        {
+          "column": "truth_sedml",
+          "name": "truth.sedml",
+          "places": [],
+          "test": true
+        }
+      ],
+      "sanity": {
+        "generator": "sbml",
+        "extra_species_counts": [
+          0,
+          0,
+          0,
+          205,
+          300
+        ]
+      }
+    }
+  ],
+  "inference_server": {
+    "archive": {
+      "location": "https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-ubuntu-x64.tar.gz",
+      "path": "server/llama.tar.gz",
+      "extract_to": "server"
+    },
+    "model": {
+      "location": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+      "path": "models/Qwen3-0.6B-Q8_0.gguf"
+    },
+    "command": [
+      "server/llama-b12977/llama-server",
+      "-m",
+      "models/Qwen3-0.6B-Q8_0.gguf",
+      "-a",
+      "Qwen3-0.6B-Q8_0",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18081",
+      "-t",
+      "6",
+      "-np",
+      "1",
+      "-c",
+      "8192",
+      "--no-context-shift",
+      "--no-cache-prompt",
+      "-v"
+    ],
+    "parallelism": {
+      "threadCount": 32,
+      "processCount": 1,
+      "gpuCount": 0
+    },
+    "ready_url": "http://127.0.0.1:18081/health",
+    "queries": {
+      "props": "http://127.0.0.1:18081/props"
+    },
+    "loaded_model_keys": [
+      "props",
+      "model_path"
+    ],
+    "log_pattern": "stop processing"
+  },
+  "llm_proxy": {
+    "upstream": "http://127.0.0.1:18081/v1",
+    "base_url_variable": "LLM_BASE_URL",
+    "port": 18080
+  },
+  "outputs": [
+    "results"
+  ],
+  "watch_writes": [
+    "data"
+  ],
+  "watch_reads": [
+    "data",
+    "results"
+  ],
+  "literature": [
+    {
+      "source": "arXiv:2507.02083v2",
+      "url": "https://arxiv.org/e-print/2507.02083v2"
+    }
+  ]
+}

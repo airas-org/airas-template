@@ -1,0 +1,75 @@
+{
+  "setup_command": [
+    "uv",
+    "sync",
+    "--frozen",
+    "--python",
+    "3.12"
+  ],
+  "command": [
+    ".venv/bin/python",
+    "src/run_experiment.py"
+  ],
+  "code_paths": [
+    "src"
+  ],
+  "parallelism": {
+    "threadCount": 8,
+    "processCount": 4,
+    "gpuCount": 0
+  },
+  "datasets": [
+    {
+      "name": "scigym-small",
+      "kind": "parquet",
+      "location": "https://huggingface.co/datasets/h4duan/scigym-sbml/resolve/dbb10c12a33427e8e05ebbac66de690c65b6acae/data/small-00000-of-00001.parquet",
+      "path": "data/small.parquet",
+      "instance_column": "folder_name",
+      "files": [
+        {
+          "column": "partial",
+          "name": "partial.xml",
+          "places": []
+        },
+        {
+          "column": "truth_xml",
+          "name": "truth.xml",
+          "places": [],
+          "test": true
+        },
+        {
+          "column": "truth_sedml",
+          "name": "truth.sedml",
+          "places": [],
+          "test": true
+        }
+      ],
+      "sanity": {
+        "generator": "sbml",
+        "extra_species_counts": [
+          0,
+          0,
+          0,
+          205,
+          300
+        ]
+      }
+    }
+  ],
+  "outputs": [
+    "results"
+  ],
+  "watch_writes": [
+    "data"
+  ],
+  "watch_reads": [
+    "data",
+    "results"
+  ],
+  "literature": [
+    {
+      "source": "arXiv:2507.02083v2",
+      "url": "https://arxiv.org/e-print/2507.02083v2"
+    }
+  ]
+}

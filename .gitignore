@@ -3,7 +3,7 @@ results/
 .venv/
 __pycache__/
 run-output/
-execution/
+/execution/
 verification/lean/.lake/
 # 論文のビルドでできるもの（values.tex などは、workflow が verification/values.json と verification/judgement.json から作る）
 paper/values.tex

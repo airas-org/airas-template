@@ -1,0 +1,104 @@
+{
+  "setup_command": [
+    "uv",
+    "sync",
+    "--frozen",
+    "--python",
+    "3.12"
+  ],
+  "command": [
+    ".venv/bin/python",
+    "src/run_experiment.py"
+  ],
+  "code_paths": [
+    "src"
+  ],
+  "parallelism": {
+    "threadCount": 1,
+    "processCount": 65,
+    "gpuCount": 0
+  },
+  "datasets": [],
+  "inference_server": {
+    "kind": "vllm",
+    "archive": {
+      "location": "/data1/<アカウント>/llm-serving/cache/apptainer/vllm-openai_v0.35.0-aarch64.sif"
+    },
+    "model": {
+      "location": "/data1/<アカウント>/llm-serving/cache/huggingface/hub/models--openbmb--MiniCPM5-15B-A2.5B/snapshots/7fb38b9e63b56bf2bf9558a961bccca65fc2d2b6"
+    },
+    "chat_template_file": "/data1/<アカウント>/llm-serving/cache/huggingface/hub/models--openbmb--MiniCPM5-15B-A2.5B/snapshots/7fb38b9e63b56bf2bf9558a961bccca65fc2d2b6/chat_template.jinja",
+    "command": [
+      "apptainer",
+      "exec",
+      "--nv",
+      "--bind",
+      "/data1/<アカウント>/llm-serving/cache/huggingface/hub:/data1/<アカウント>/llm-serving/cache/huggingface/hub:ro",
+      "/data1/<アカウント>/llm-serving/cache/apptainer/vllm-openai_v0.35.0-aarch64.sif",
+      "vllm",
+      "serve",
+      "/data1/<アカウント>/llm-serving/cache/huggingface/hub/models--openbmb--MiniCPM5-15B-A2.5B/snapshots/7fb38b9e63b56bf2bf9558a961bccca65fc2d2b6",
+      "--served-model-name",
+      "minicpm5-15b-a2.5b",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "28461",
+      "--reasoning-parser",
+      "qwen3",
+      "--no-numa-bind",
+      "--enable-log-requests",
+      "--log-level",
+      "DEBUG",
+      "--enable-prompt-tokens-details",
+      "--no-enable-prefix-caching",
+      "--max-model-len",
+      "65536",
+      "--max-num-seqs",
+      "64"
+    ],
+    "parallelism": {
+      "threadCount": 64,
+      "processCount": 8,
+      "gpuCount": 1
+    },
+    "ready_url": "http://127.0.0.1:28461/v1/models",
+    "queries": {
+      "models": "http://127.0.0.1:28461/v1/models"
+    },
+    "loaded_model_keys": [
+      "models",
+      "data",
+      0,
+      "root"
+    ],
+    "log_pattern": "Received request|details: prompt|non-default args",
+    "processed_pattern": "Received request",
+    "template_variables": {
+      "bos_token": "<s>",
+      "eos_token": "</s>"
+    }
+  },
+  "llm_proxy": {
+    "upstream": "http://127.0.0.1:28461/v1",
+    "base_url_variable": "LLM_BASE_URL",
+    "port": 28462
+  },
+  "outputs": [
+    "results"
+  ],
+  "watch_writes": [],
+  "watch_reads": [
+    "results"
+  ],
+  "literature": [
+    {
+      "source": "arXiv:2111.10992v1",
+      "url": "https://arxiv.org/e-print/2111.10992v1"
+    },
+    {
+      "source": "arXiv:2605.24043v1",
+      "url": "https://arxiv.org/e-print/2605.24043v1"
+    }
+  ]
+}
