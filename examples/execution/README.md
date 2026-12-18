@@ -1,6 +1,6 @@
 # 実行の設定（verification/execution.json）の例
 
-検証機構（airas の `python -m airas.verifiers run`）は、宣言の `declaredCommit` の commit を取り出し、その中の `verification/execution.json` に従って、データを用意し、実験を動かし、観測したものを `run-output/` に残す。
+検証機構（airas の `python -m airas.verification observe_experiment`）は、宣言の `declaredCommit` の commit を取り出し、その中の `verification/execution.json` に従って、データを用意し、実験を動かし、観測したものを `run-output/` に残す。
 
 ## 例
 

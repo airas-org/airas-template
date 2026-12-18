@@ -1,7 +1,8 @@
 .lake/
-# python -m airas.verifiers lean が、検証機構から写す
+# python -m airas.verification copy_lean_files が、検証機構から写す
 MlReliabilityConditions.lean
-SpecificationTemplate.lean
+MlReliabilityConditions/
+CodeSpecificationTemplate.lean
 Judge.lean
 # 検証器が、検査のときだけ書くファイル
 SpecificationChecks.lean

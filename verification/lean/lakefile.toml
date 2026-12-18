@@ -9,7 +9,7 @@ rev = "v4.31.0"
 name = "MlReliabilityConditions"
 
 [[lean_lib]]
-name = "SpecificationTemplate"
+name = "CodeSpecificationTemplate"
 
 [[lean_lib]]
 name = "Declarations"

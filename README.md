@@ -1,6 +1,6 @@
 # airas-template（develop ブランチ）
 
-形式化ファーストの研究の、実験リポジトリのテンプレート。検証機構は [airas](https://github.com/airas-org/airas) の `backend/src/airas/verifiers/` にあり、ここでは、commit を指定して使う。
+形式化ファーストの研究の、実験リポジトリのテンプレート。検証機構は [airas](https://github.com/airas-org/airas) の `backend/src/airas/verification/` にあり、ここでは、commit を指定して使う。
 
 ## 入っているもの
 
