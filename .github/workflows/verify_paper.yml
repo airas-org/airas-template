@@ -14,7 +14,7 @@ permissions:
 jobs:
   verify:
     if: github.event.workflow_run.conclusion == 'success'
-    # 判定は C ごとに Lean を同時に動かす（コアの数だけ）。大きな記録の組み立てと判定に、時間とメモリを取る
+    # 判定は Lean 1 本で、記録（verification/paper_values.json）を読んで行う
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 2880
     steps:
@@ -34,7 +34,7 @@ jobs:
         run: lake exe cache get
         working-directory: verification/lean
 
-      # 論文のビルドの最新の run と、判定の結果から PaperCheck を作り、記録に足して、verification/lean/PaperClaims.lean の TP を判定する。
+      # 論文のビルドの最新の run と、判定の結果から PaperCheck を作り、記録に足して verification/paper_values.json に書き、verification/lean/PaperClaims.lean の TP を判定する。
       # LLM as a judge のモデルは、リポジトリの変数 LLM_JUDGE_MODEL（無ければ RIKYU の kimi-k3.1-pro）
       - run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification verify_paper ${{ github.repository }} paper/main.tex ${{ vars.LLM_JUDGE_MODEL || 'rikyu/kimi-k3.1-pro' }} TP
         env:
@@ -49,7 +49,7 @@ jobs:
           path: |
             verification/paper_check.json
             verification/paper_judgement.json
-            verification/lean/Values.lean
+            verification/paper_values.json
           if-no-files-found: warn
 
   # artifact は保存期間（90 日）で消えるので、終わったらすぐ、ブランチ artifacts へ写す
