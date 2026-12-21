@@ -17,7 +17,7 @@ permissions:
 # 実験を動かす計算機は、リポジトリの変数 EXPERIMENT_MACHINE で 1 つ選ぶ（無ければ runner）。
 # 計算機を増やすときは、experiment_on_<名前>.yml を足し、下の machine の名前の並びと、jobs と、save の needs に 1 つずつ足す
 jobs:
-  # 知らない名前なら、実験を動かさずに失敗させる（何も動かない full の run が、1 回だけの本番を使ってしまうため）
+  # 知らない名前なら、実験を動かさずに失敗させる（何も動かない full の run が、本番の run の数に入ってしまうため）
   machine:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:

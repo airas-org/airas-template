@@ -7,27 +7,28 @@
 1. 実験コード（`src/`）と実行の設定（`verification/execution.json`）を書いて、commit する。実行の設定の例と欄の説明は `examples/execution/`。
 2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`uv run --quiet --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification copy_lean_files` で `verification/lean` に写す（commit しない）。
 3. 試運転をする。`run_experiment sanity` を起動する（成功すると `verify` が自動で動く）。`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。通るまで、何度やり直してもよい。
-4. 本番を実行する。`run_experiment full`。1 回だけ。
-5. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。
+4. 本番を実行する。`run_experiment full`。
+5. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。未検証の節があれば、利用者に示す。その節を分解し、式の了解をもらって、試運転と本番をもう一度実行する。
 6. 論文（`paper/main.tex`）と、論文の主張（`verification/lean/PaperClaims.lean`）を書いて commit し、`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `verification/judgement.json` を最後に変えた commit の判定を使う。
 
 ## 守ること
 
-- 本番は 1 回だけ。途中で止まっても、やり直さない。止めて、利用者に報告する。
+- 本番は、利用者の了解をもらえば、もう一度実行してよい。本番の run は、失敗したものや止まったものも含めて、すべて履歴に残す。消さない。
 - 検証（`verify`、`verify_paper`）は、自動で動く。自分で起動したり、やり直したりしない。
-- 本番を起動した後は、宣言（`Declarations.lean` と `TargetClaims.lean`）、workflow、hook の設定、検証機構の版（`verification/airas_version.txt`）を変えない。
+- 宣言（`Declarations.lean` と `TargetClaims.lean`）、workflow、hook の設定、検証機構の版（`verification/airas_version.txt`）を変えるのは、本番を起動する前だけ。本番の後に変えたら、本番をもう一度実行する。
 - 評価に使うデータの中身を見ない。試しは、試運転の合成データで行う。
 - 実験、検証、論文のビルドは、workflow で動かす。手元で動かした結果は、証拠にしない。
 - 本番の `run-output` は、手元に取り込まない。取り込むのは、検証の出力と、論文の artifact だけ。
 - 鍵の中身を読まない、表示しない。鍵は、リポジトリの secret に置く。
-- 偽の行、値が取れない行、検証不能の行は、そのまま報告する。真にするために、宣言や条件を後から変えない。
+- 偽の行、値が取れない行、未検証の節は、そのまま報告する。偽を真にするために、宣言や条件を後から変えない。未検証の節は、分解して、本番をもう一度実行してよい。
 - Lean の命題を足すとき、変えるときは、式を利用者に見せて、了解をもらってからにする。
 
 ## 宣言の書き方
 
 - C と T の説明（コメント）には、Lean の式が言うことだけを書く。出どころ、解釈、言い換えを足さない。
 - 新しい条件の文は、既にある条件の文の型に揃える。
-- 検証できない条件は、検証不能として置く。真にしない。
+- 検証できない条件と、まだ分解していない T は、中身を `sorry` で置く（例: `def T4 (record : Record) : Prop := sorry`）。検証は、その節と、その上の節を、未検証にする。真にしない。
+- 節の式や、その真偽の計算が、`sorry`、axiom（Lean の標準のもののほか）、`implemented_by`、`extern`、`csimp`、`unsafe` に頼ると、その節は未検証になる。
 
 ## 実験コードの書き方
 
@@ -44,7 +45,7 @@
 - 検証の結果（主張の番号、判定、その件数）は、論文に書かない。検証の結果は、文ごとに持つ情報で、本文に書くものではない。
 - 書けるのは、検証済みのことだけ。書きたいことが増えたら、先にターゲット主張に足して、検証する。
 - 要旨の中で `\ref` を使わない（「??」になる）。
-- 文は「。」で終える。開発用の版（artifact `paper` の `review.pdf`）が、文ごとに番号を付け、指す節が決まらないときと、木に無いときだけ赤にする。
+- 文は「。」で終える。開発用の版（artifact `paper` の `review.pdf`）が、文ごとに番号を付け、指す節が未検証のときと、木に無いときだけ赤にする。
 
 ## agent のログ
 
