@@ -1,1 +1,1 @@
-airas @ git+https://github.com/airas-org/airas@5c4b433ad5408305e87d2bce9073e9575d41383a#subdirectory=backend
+airas @ git+https://github.com/airas-org/airas@de54a6dd6c45a7bb2761fb873bd3e00263cec67d#subdirectory=backend

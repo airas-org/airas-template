@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ${{ vars.RUNNER || 'ubicloud-standard-8' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
 

@@ -3,8 +3,6 @@
 MlReliabilityConditions.lean
 MlReliabilityConditions/
 CodeSpecificationTemplate.lean
-Judge.lean
+ProveTree.lean
 # 検証器が、検査のときだけ書くファイル
-SpecificationChecks.lean
-DeclaredEntries.lean
-Judgement.lean
+DeclaredValues.lean
