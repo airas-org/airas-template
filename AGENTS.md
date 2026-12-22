@@ -29,7 +29,7 @@
 - 新しい条件の文は、既にある条件の文の型に揃える。
 - 検証できない条件と、まだ証明していない T は、命題を書いたうえで、証明を `sorry` で置く（例: `theorem T4.proof (record : Record) : T4 record := sorry`）。検証は、その節と、その上の節を、未検証にする。真にしない。
 - 節の命題や、その定理が、`sorry` か、axiom（Lean の標準のもの、公理 A1〜A3 の文、公理として置いた信頼性条件の文のほか）に頼ると、その節は未検証になる。
-- 計算機は、`DeclaredHardwareAndOs` の `machine` に、自前の計算機（`.own`）か、外部サービスの計算機（`.service`）のどちらかで書く。外部サービスの計算機は、`MachineTypes` にある名前で指す（例: `machine := .service MachineTypes.ubicloudStandard8`）。`kernelReleases` には、試運転の記録にあるカーネルのリリースを並べる（同じ種類の計算機でも、カーネルのリリースは実行ごとに違うことがある）。
+- 計算機は、`DeclaredHardwareAndOs` の `machine` に、自前の計算機（`.own`）か、外部サービスの計算機（`.service`）のどちらかで書く。外部サービスの計算機は、`MachineTypes` にある名前で指す（例: `machine := .service MachineTypes.ubicloudStandard8`）。自前の計算機は、CPU（`recordedCpus`）とカーネルのリリース（`recordedKernelReleases`）に、試運転の記録の値を並べる。外部サービスの計算機は、記録に出た CPU とカーネルのリリースが AIRAS のリストに無いと、照合が偽になる（リストは AIRAS の側で足す）。
 - LLM の送り先は、`DeclaredLlmCall` の `endpoint` に、自前ホスト（`.selfHosted "<送り先>"`）か、外部サービス（`.service "<送り先>"`）のどちらかで書く。
 - 外部サービスを宣言すると、「実験に使われた計算機の値は、計算機が返した値と一致する」と「応答したモデルの名前は、レスポンスが返したモデルの名前と一致する」の条件は、その外部サービスが AIRAS のリスト（`MachineTypes.suppliedByService`、`LlmServices.endpoints`）にあれば、公理として置かれる。リストに無い外部サービスと、自前の計算機では、その条件は未検証になる。リストは AIRAS の側にあり、研究のリポジトリでは足せない。
 
