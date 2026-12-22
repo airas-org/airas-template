@@ -1,0 +1,35 @@
+name: build_declarations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - verification/lean/Declarations.lean
+      - verification/lean/TargetClaims.lean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ vars.RUNNER || 'ubicloud-standard-8' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Lean を入れる（版は verification/lean/lean-toolchain が決める）
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Mathlib のビルド済みのファイルを取得する
+        run: lake exe cache get
+        working-directory: verification/lean
+
+      - run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification build_declarations T0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: judgement
+          path: verification/judgement.json

@@ -5,7 +5,7 @@
 ## 進め方
 
 1. 実験コード（`src/`）と実行の設定（`verification/execution.json`）を書いて、commit する。実行の設定の例と欄の説明は `examples/execution/`。
-2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`uv run --quiet --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification copy_lean_files` で `verification/lean` に写す（commit しない）。
+2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`uv run --quiet --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification copy_lean_files` で `verification/lean` に写す（commit しない）。 push すると、`build_declarations` が自動で動く。Lean がビルドでき、記録に依る節が未検証の木が書けることを確かめる。失敗したら、直して push する。
 3. 試運転をする。`run_experiment sanity` を起動する（成功すると `verify` が自動で動く）。`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。通るまで、何度やり直してもよい。
 4. 本番を実行する。`run_experiment full`。
 5. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。未検証の節があれば、利用者に示す。その節を分解し、式の了解をもらって、試運転と本番をもう一度実行する。
@@ -28,7 +28,10 @@
 - C と T の説明（コメント）には、Lean の式が言うことだけを書く。出どころ、解釈、言い換えを足さない。
 - 新しい条件の文は、既にある条件の文の型に揃える。
 - 検証できない条件と、まだ証明していない T は、命題を書いたうえで、証明を `sorry` で置く（例: `theorem T4.proof (record : Record) : T4 record := sorry`）。検証は、その節と、その上の節を、未検証にする。真にしない。
-- 節の命題や、その定理が、`sorry` か、axiom（Lean の標準のものと、公理 A1〜A3 の文のほか）に頼ると、その節は未検証になる。
+- 節の命題や、その定理が、`sorry` か、axiom（Lean の標準のもの、公理 A1〜A3 の文、公理として置いた信頼性条件の文のほか）に頼ると、その節は未検証になる。
+- 計算機は、`DeclaredHardwareAndOs` の `machine` に、自前の計算機（`.own`）か、外部サービスの計算機（`.service`）のどちらかで書く。外部サービスの計算機は、`MachineTypes` にある名前で指す（例: `machine := .service MachineTypes.ubicloudStandard8`）。`kernelReleases` には、試運転の記録にあるカーネルのリリースを並べる（同じ種類の計算機でも、カーネルのリリースは実行ごとに違うことがある）。
+- LLM の送り先は、`DeclaredLlmCall` の `endpoint` に、自前ホスト（`.selfHosted "<送り先>"`）か、外部サービス（`.service "<送り先>"`）のどちらかで書く。
+- 外部サービスを宣言すると、「実験に使われた計算機の値は、計算機が返した値と一致する」と「応答したモデルの名前は、レスポンスが返したモデルの名前と一致する」の条件は、その外部サービスが AIRAS のリスト（`MachineTypes.suppliedByService`、`LlmServices.endpoints`）にあれば、公理として置かれる。リストに無い外部サービスと、自前の計算機では、その条件は未検証になる。リストは AIRAS の側にあり、研究のリポジトリでは足せない。
 
 ## 実験コードの書き方
 

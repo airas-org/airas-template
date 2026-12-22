@@ -7,6 +7,7 @@
 | 置き場 | 中身 |
 |---|---|
 | `.github/workflows/run_experiment.yml` | 実行用の workflow（入口）。変数 `EXPERIMENT_MACHINE` の計算機の workflow を呼び、宣言（`Declarations.lean` の `declaredCommit`）が指定する commit を取り出して実験を実行し、観測したものを、artifact（`run-output`）に入れる。計算機を増やすときは `experiment_on_<名前>.yml` を足す |
+| `.github/workflows/build_declarations.yml` | 宣言のビルド用の workflow。宣言かターゲット主張を push すると自動で動く。Lean をビルドし、記録なしで、メインの主張（T0）の木を定理にして、結果（記録に依る節は未検証）を、artifact（`judgement`）に入れる |
 | `.github/workflows/verify.yml` | 検証用の workflow。実験の run が成功すると自動で動く。実験の run の artifact と各検証器から記録を組んで `verification/values.json` に書き、Lean で、メインの主張（T0）の木を判定し、結果を、artifact（`judgement`）に入れる |
 | `.github/workflows/build_paper.yml` | 論文のビルド用の workflow。論文の埋め込みの定義を、`verification/values.json` と `verification/declared.json` と `verification/judgement.json` から作り、PDF と、開発用の版（文の終わりに番号を付けたもの）をビルドして、artifact（`paper`）に入れる |
 | `.github/workflows/verify_paper.yml` | 論文の検証用の workflow。論文のビルドが成功すると自動で動く。Lean で、論文の主張（`PaperClaims.lean` の TP）を判定し、結果を、artifact（`paper-judgement`）に入れる |
@@ -16,6 +17,7 @@
 | `.github/workflows/save_artifacts.yml` | 各 workflow の artifact を、終わったらすぐ、ブランチ `artifacts` に写す |
 | `AGENTS.md` | 研究を進める agent が、最初に読むもの（進め方と、守ること）。`CLAUDE.md` は、これを読むよう指すだけ |
 | `.claude/settings.json` | agent の hook の設定。道具を使う前と、応答を終えるときに、ログの増えた分（生ログ）と、ハッシュチェーンの値を、このリポジトリのブランチ `agent-log` に足す |
+| `.claude/settings.json`、`.codex/hooks.json`、`.gemini/settings.json` | 未検証の節の案内の hook（Claude Code、Codex、Gemini CLI）。応答を終えるときに、最新の検証の run の artifact を GitHub から読み、未検証の節があれば、節と理由を agent に返して続けさせる。Codex と Gemini CLI では、利用者が `/hooks` で hook を許可する |
 | `verification/airas_version.txt` | 検証機構（airas）の commit。workflow と hook は、ここから読む |
 | `verification/lean/` | Lean のプロジェクトの設定（Lean の版、Mathlib の版、ライブラリ） |
 | `paper/templates/` | 論文の様式。`jsai`（人工知能学会。題は日本語だけで、著者、所属、連絡先は書かない。要旨は日本語で書く）、`agents4science_2025`、`iclr2024`、`mdpi`。論文のビルドの workflow が組めるのは、今は `jsai` だけ（platex） |

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "AfterAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "unverified-nodes",
+            "type": "command",
+            "command": "mkdir -p \"$HOME/.cache/formal-first-verification\" && { cd \"$HOME\" && uv run --quiet --no-project --python 3.12 --with-requirements \"$GEMINI_PROJECT_DIR/verification/airas_version.txt\" python -m airas.verification.entrypoints.unverified_nodes_hook; } 2>>\"$HOME/.cache/formal-first-verification/hook-errors.log\" || true"
+          }
+        ]
+      }
+    ]
+  }
+}

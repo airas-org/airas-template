@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "project=$(git rev-parse --show-toplevel); mkdir -p \"$HOME/.cache/formal-first-verification\" && { cd \"$HOME\" && uv run --quiet --no-project --python 3.12 --with-requirements \"$project/verification/airas_version.txt\" python -m airas.verification.entrypoints.unverified_nodes_hook; } 2>>\"$HOME/.cache/formal-first-verification/hook-errors.log\" || true"
+          }
+        ]
+      }
+    ]
+  }
+}
