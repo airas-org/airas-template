@@ -14,8 +14,8 @@ permissions:
 jobs:
   verify:
     if: github.event.workflow_run.conclusion == 'success'
-    # 判定は Lean 1 本で、記録（verification/paper_values.json）を読んで行う
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    # 木を定理にする Lean は 1 本で、記録（verification/paper_values.json）を読む。論文の主張の木では、メモリのピークが 15 GB を超える
+    runs-on: ${{ vars.RUNNER || 'ubicloud-standard-8' }}
     timeout-minutes: 2880
     steps:
       # 論文のビルドの commit と、判定の結果の commit を読むので、履歴をすべて取る
