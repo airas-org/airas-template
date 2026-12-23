@@ -8,12 +8,12 @@
 2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`uv run --quiet --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification copy_lean_files` で `verification/lean` に写す（commit しない）。 push すると、`build_declarations` が自動で動く。Lean がビルドでき、記録に依る節が未検証の木が書けることを確かめる。失敗したら、直して push する。
 3. 試運転をする。`run_experiment sanity` を起動する（成功すると `verify` が自動で動く）。`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。通るまで、何度やり直してもよい。
 4. 本番を実行する。`run_experiment full`。
-5. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。未検証の節があれば、利用者に示す。その節を分解し、式の了解をもらって、試運転と本番をもう一度実行する。
+5. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。未検証の節があれば、利用者に示す。その節を分解し、式を利用者に示して、試運転と本番をもう一度実行する。
 6. 論文（`paper/main.tex`）と、論文の主張（`verification/lean/PaperClaims.lean`）を書いて commit し、`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `verification/judgement.json` を最後に変えた commit の判定を使う。
 
 ## 守ること
 
-- 本番は、利用者の了解をもらえば、もう一度実行してよい。本番の run は、失敗したものや止まったものも含めて、すべて履歴に残す。消さない。
+- 本番は、もう一度実行してよい。本番の run は、失敗したものや止まったものも含めて、すべて履歴に残す。消さない。
 - 検証（`verify`、`verify_paper`）は、自動で動く。自分で起動したり、やり直したりしない。
 - 宣言（`Declarations.lean` と `TargetClaims.lean`）、workflow、hook の設定、検証機構の版（`verification/airas_version.txt`）を変えるのは、本番を起動する前だけ。本番の後に変えたら、本番をもう一度実行する。
 - 評価に使うデータの中身を見ない。試しは、試運転の合成データで行う。
@@ -21,7 +21,7 @@
 - 本番の `run-output` は、手元に取り込まない。取り込むのは、検証の出力と、論文の artifact だけ。
 - 鍵の中身を読まない、表示しない。鍵は、リポジトリの secret に置く。
 - 偽の行、値が取れない行、未検証の節は、そのまま報告する。偽を真にするために、宣言や条件を後から変えない。未検証の節は、分解して、本番をもう一度実行してよい。
-- Lean の命題を足すとき、変えるときは、式を利用者に見せて、了解をもらってからにする。
+- Lean の命題を足すとき、変えるときは、式を利用者に見せる。
 
 ## 宣言の書き方
 
