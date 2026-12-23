@@ -8,8 +8,8 @@
 
 | ファイル | 使う場面 | 元 |
 |---|---|---|
-| `without_server.json` | 推論サーバーも LLM も使わない実験 | `auto-res2/lean-first-scigym-5` から、`inference_server` と `llm_proxy` を除いたもの |
-| `llama_cpp_on_runner.json` | GitHub のランナーで、llama.cpp の配布物と GGUF のモデルを使う | `auto-res2/lean-first-scigym-5` のまま |
+| `without_server.json` | 推論サーバーも LLM も使わない実験 | `auto-res2/lean-first-scigym-5` から、`inference_server` と `llm_proxy` を除き、`sanity` を今の形にしたもの |
+| `llama_cpp_on_runner.json` | GitHub のランナーで、llama.cpp の配布物と GGUF のモデルを使う | `auto-res2/lean-first-scigym-5` から、試運転の合成の表の書き方（`sanity`）を今の形にしたもの |
 | `vllm_container_on_rikyu.json` | RIKYU の GPU で、vLLM の公式のコンテナ（共有の場所の SIF）を apptainer で動かす | `auto-res2/lean-first-esindy-grn-3` から。アカウントのパスを `<アカウント>` に伏せ、`setup_command` をその研究に固有の部分を除いた形にした |
 
 `vllm_container_on_rikyu.json` を使うときは、テンプレートの `.github/scripts/slurm_job.sh` に、次の行も要る（元の研究では、そのジョブのスクリプト `rikyu/run_full.sh` に書いていた）。`apptainer` と、SIF を開く `unsquashfs` を `PATH` に置く行、モデルをネットから取らない `HF_HUB_OFFLINE=1`、vLLM のキャッシュを run の場所に置く `VLLM_CACHE_ROOT`。
@@ -28,7 +28,7 @@
 | `watch_writes`、`watch_reads` | 書き込みと、読むために開くことを、OS の観測で見るファイルかフォルダ |
 | `literature` | 実験の前に取得する文献（識別子と版 `source`、取得元 `url`） |
 
-実験には、mode（`full` か `sanity`）が環境変数 `RUN_MODE` で渡る。試運転（`sanity`）では、本番のデータの代わりに合成のデータを書く。
+実験には、mode（`full` か `sanity`）が環境変数 `RUN_MODE` で渡る。試運転（`sanity`）では、本番のデータの代わりに合成のデータを置く。
 
 ### datasets
 
@@ -39,7 +39,7 @@
 | `name`、`location`、`path` | 名前、取得元（URL かパス）、置く場所 |
 | `instance_column`（表） | 行の名前の列 |
 | `files`（表） | 行ごとに書き分ける列。`column`、`name`（ファイルの名前）、`places`（その下の `<行の名前>/<name>` に書く場所）、`test`（正解の列なら true。実験の入力とは別の場所に書く） |
-| `sanity`（表） | 試運転の合成の行の作り方。今あるのは `generator: "sbml"` だけ |
+| `sanity`（表） | 試運転の合成の表。`file` に、研究リポジトリに commit した parquet の場所を書く。列は本番の表と同じにする。本番のデータからは作らない |
 | `sanity`（npz） | 試運転の乱数の配列。`key` と `shape` の並び |
 | `test_arrays`（npz） | テストデータの配列の名前 |
 
