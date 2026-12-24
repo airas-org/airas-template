@@ -1,9 +1,11 @@
 #!/bin/bash
 # 計算ノードで動かす。送られたリポジトリの束（repo.bundle）から、起動された commit を取り出し、検証機構の run を動かす。
 # 別の計算機での実行の値（作業の場所の最初のファイル、宣言した commit の中身、記録のチェックサム）を remote.json に書く。
-# 引数: 作業の場所（runner が、この run のために $HOME の下に新しく作ったもの）、commit、mode
+# 引数: 作業の場所（runner が、この run のために $HOME の下に新しく作ったもの）、commit、mode、GitHub の run の番号と attempt
 set -euo pipefail
 dir=$1 commit=$2 mode=$3
+# 計算ノードには GitHub の環境変数が無いので、runner から渡す（記録に、どの run の値かを書くため）
+export GITHUB_RUN_ID=$4 GITHUB_RUN_ATTEMPT=$5
 echo "slurm_job_id=${SLURM_JOB_ID:-none} node=$(hostname) cpus=$(nproc) dir=$dir"
 # 作業の場所の最初のファイル（runner が送ったものだけのはず）。何かを書く前に、計算する
 initial=$(find "$dir" -type f -exec sha256sum {} + | cut -d' ' -f1 | sort)

@@ -56,7 +56,7 @@ jobs:
       # 資源（GPU、CPU、メモリ、時間）は、研究ごとに実験に合わせて決める
       - name: 計算ノードで run を動かす
         run: |
-          job=$(ssh -o BatchMode=yes "$RIKYU" "bash -lc 'sbatch --parsable --gpus=1 --ntasks=1 --cpus-per-task=32 --time=00:40:00 --job-name=$JOB_NAME --output=\$HOME/$DIR.log \$HOME/$DIR/slurm_job.sh \$HOME/$DIR $GITHUB_SHA ${{ inputs.mode }}'")
+          job=$(ssh -o BatchMode=yes "$RIKYU" "bash -lc 'sbatch --parsable --gpus=1 --ntasks=1 --cpus-per-task=32 --time=00:40:00 --job-name=$JOB_NAME --output=\$HOME/$DIR.log \$HOME/$DIR/slurm_job.sh \$HOME/$DIR $GITHUB_SHA ${{ inputs.mode }} $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT'")
           echo "slurm job $job"
           state=PENDING
           while case "$state" in PENDING|RUNNING|CONFIGURING|COMPLETING|REQUEUED|RESIZING|SUSPENDED|"") true;; *) false;; esac; do
