@@ -3,7 +3,7 @@ name = "LeanFirstExperiment"
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.31.0"
+rev = "v4.37.0"
 
 [[lean_lib]]
 name = "MlReliabilityConditions"
