@@ -5,8 +5,8 @@
 ## 進め方
 
 1. 仕様の正本（`verification/lean/Specifications/`）と、実験コード（`src/`）と、実行の設定（`verification/execution.json`）を書いて、commit する。実行の設定の例と欄の説明は `examples/execution/`。
-2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`uv run --quiet --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification copy_lean_files` で `verification/lean` に写す（commit しない）。 push すると、`build_declarations` が自動で動く。Lean がビルドでき、記録に依る節が未検証の木が書けることを確かめる。失敗したら、直して push する。
-3. 実験コードが仕様どおりであることを証明する。push すると、`prove` が自動で動く。artifact `generated`（`Cargo.lock` と、Rust から変換した Lean）をそのまま commit し、それについての証明を `verification/lean/Proofs/` に書いて push する。失敗したら、ログの理由を読んで、Rust か証明を直し、通るまで繰り返す。仕様は変えない。Rust を変えたら、`declaredCommit` も変える。
+2. 宣言（`verification/lean/Declarations.lean`）と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`uv run --quiet --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification copy_lean_files` で `verification/lean` に写す（commit しない）。 push すると、`build_declarations` が自動で動く。Lean がビルドでき、記録に依る節が未検証の木が書けることを確かめる。失敗したら、直して push する。
+3. 実験コードが仕様どおりであることを証明する。push すると、`prove` が自動で動く。artifact `generated`（`Cargo.lock` と、Rust から変換した Lean）をそのまま commit し、それについての証明を `verification/lean/Proofs/` に書いて push する。失敗したら、ログの理由を読んで、Rust か証明を直し、通るまで繰り返す。仕様は変えない。通ったら、その commit の番号を、宣言の `declaredCommit` に入れて commit する。後で実験コードを変えたら、もう一度証明を通して、`declaredCommit` も変える。
 4. 試運転をする。`run_experiment sanity` を起動する（成功すると `verify` が自動で動く）。`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。通るまで、何度やり直してもよい。
 5. 本番を実行する。`run_experiment full`。
 6. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。未検証の節があれば、利用者に示す。その節を分解し、式を利用者に示して、試運転と本番をもう一度実行する。

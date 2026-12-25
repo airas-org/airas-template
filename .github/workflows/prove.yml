@@ -1,5 +1,6 @@
 name: prove
-# Rust の実験コードか、証明を push すると動く。Rust を Aeneas で Lean に変換し、仕様どおりであることの証明をビルドする。
+run-name: prove
+# Rust の実験コードか、その依存か、証明を push すると動く。Rust を Aeneas で Lean に変換し、仕様どおりであることの証明をビルドする。
 # agent は、失敗の理由をこのログで読み、Rust と証明を直して push する（仕様は変えない）。証明できたかを決めるのは、もう一度変換して確かめる verify
 
 on:
@@ -7,9 +8,10 @@ on:
     branches: [main]
     paths:
       - src/**.rs
+      - Cargo.toml
       - verification/lean/Generated/**.lean
       - verification/lean/Proofs/**.lean
-  # 依存（Cargo.toml）か、仕様だけを変えたとき
+  # 仕様だけを変えたとき
   workflow_dispatch:
 
 permissions:

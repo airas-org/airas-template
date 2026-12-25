@@ -1,4 +1,5 @@
 name: build_declarations
+run-name: build_declarations
 
 on:
   push:
