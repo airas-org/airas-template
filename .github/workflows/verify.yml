@@ -35,6 +35,11 @@ jobs:
           case "$mode" in sanity|full) ;; *) echo "mode が読めない: $TITLE"; exit 1 ;; esac
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
 
+      # Rust の道具、Mathlib、Aeneas を合わせると、GitHub のランナーの空きに収まらない
+      - name: 使わないものを消して、空きを作る
+        if: runner.environment == 'github-hosted'
+        run: sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/dotnet
+
       - name: Lean を入れる（版は verification/lean/lean-toolchain が決める）
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -43,6 +48,9 @@ jobs:
       - name: Mathlib のビルド済みのファイルを取得する
         run: lake exe cache get
         working-directory: verification/lean
+
+      - name: Aeneas を入れる
+        run: bash .github/scripts/install_aeneas.sh
 
       # 起動のもとになった実験の run の artifact と各検証器から記録を組んで verification/values.json に書き、T0 の木を定理にして、節ごとの結果を verification/judgement.json に書く。
       # 宣言の値（論文の \decl{鍵} が引く）を verification/declared.json に書く。

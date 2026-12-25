@@ -3,6 +3,9 @@ results/
 .venv/
 __pycache__/
 run-output/
+target/
+# Charon の出力（変換の途中のもの）
+*.llbc
 /execution/
 verification/lean/.lake/
 # 論文のビルドでできるもの（values.tex などは、workflow が verification/values.json と verification/judgement.json から作る）

@@ -1,0 +1,65 @@
+name: prove
+# Rust の実験コードか、証明を push すると動く。Rust を Aeneas で Lean に変換し、仕様どおりであることの証明をビルドする。
+# agent は、失敗の理由をこのログで読み、Rust と証明を直して push する（仕様は変えない）。証明できたかを決めるのは、もう一度変換して確かめる verify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**.rs
+      - verification/lean/Generated/**.lean
+      - verification/lean/Proofs/**.lean
+  # 依存（Cargo.toml）か、仕様だけを変えたとき
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      # Rust の道具、Mathlib、Aeneas を合わせると、GitHub のランナーの空きに収まらない
+      - name: 使わないものを消して、空きを作る
+        if: runner.environment == 'github-hosted'
+        run: sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/dotnet
+
+      - name: Lean を入れる（版は verification/lean/lean-toolchain が決める）
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Mathlib のビルド済みのファイルを取得する
+        run: lake exe cache get
+        working-directory: verification/lean
+
+      - name: Aeneas を入れる
+        run: bash .github/scripts/install_aeneas.sh
+
+      # Cargo.lock が Cargo.toml と合わなければ、ここで直る
+      - name: Rust をビルドする
+        run: cargo build --release
+
+      # 変換の仕方は、検証機構（airas の infra/rust_tools.py）と同じにする。違うと、verify の変換し直しと合わず、証明が未検証になる
+      - name: Rust を Lean に変換する
+        run: |
+          charon cargo --preset=aeneas --dest-file experiment.llbc -- --lib
+          aeneas -backend lean -dest verification/lean/Generated experiment.llbc
+
+      # agent は、これをそのまま commit する
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated
+          path: |
+            Cargo.lock
+            verification/lean/Generated/*.lean
+
+      - name: 宣言と証明をビルドする
+        run: |
+          uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification copy_lean_files
+          cd verification/lean
+          lake build Declarations Proofs

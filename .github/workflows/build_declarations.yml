@@ -6,6 +6,7 @@ on:
     paths:
       - verification/lean/Declarations.lean
       - verification/lean/TargetClaims.lean
+      - verification/lean/Specifications/**.lean
 
 permissions:
   contents: read

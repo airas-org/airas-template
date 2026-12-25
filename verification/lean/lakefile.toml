@@ -1,15 +1,22 @@
 name = "LeanFirstExperiment"
 
+# Rust を Lean に変換する Aeneas の、Lean のライブラリ。Mathlib も、Aeneas が使う版がこれを通じて入る（lean-toolchain も同じ版にする）
+# 版を上げるときは、.github/scripts/install_aeneas.sh のチェックサムも変える
 [[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.36.0"
+name = "aeneas"
+git = { url = "https://github.com/AeneasVerif/aeneas", subDir = "backends/lean" }
+rev = "nightly-2026.12.24-e70d34e"
 
 [[lean_lib]]
 name = "MlReliabilityConditions"
 
 [[lean_lib]]
 name = "CodeSpecificationTemplate"
+
+# 仕様の正本（Declarations.lean が import する）
+[[lean_lib]]
+name = "Specifications"
+globs = ["Specifications.+"]
 
 [[lean_lib]]
 name = "Declarations"
@@ -22,3 +29,13 @@ name = "ProveTree"
 
 [[lean_lib]]
 name = "PaperClaims"
+
+# Aeneas が Rust から変換した Lean
+[[lean_lib]]
+name = "Generated"
+globs = ["Generated.+"]
+
+# Rust が仕様どおりであることの証明
+[[lean_lib]]
+name = "Proofs"
+globs = ["Proofs.+"]

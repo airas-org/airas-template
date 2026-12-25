@@ -1,0 +1,11 @@
+[package]
+# 変換した Lean のファイル（Generated/Experiment.lean）と名前空間（experiment）も、この名前になる
+name = "experiment"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+
+# 桁あふれで止める。変換した Lean は、桁あふれを失敗として扱うので、実行の側も合わせる
+[profile.release]
+overflow-checks = true
