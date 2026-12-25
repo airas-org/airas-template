@@ -28,7 +28,7 @@
 | `llm_proxy` | LLM の API との通信の中継（下の表）。無ければ書かない |
 | `outputs` | artifact に入れる、実験の出力（ファイルかフォルダ）。書き込みも見る |
 | `watch_writes`、`watch_reads` | 書き込みと、読むために開くことを、OS の観測で見るファイルかフォルダ |
-| `literature` | 実験の前に取得する文献（識別子と版 `source`、取得元 `url`） |
+| `literature` | 実験の前に取得する文献（識別子と版 `source`、取得元 `url`）。リポジトリなら、`source` は `github:<所有者>/<リポジトリ>@<commit>`、`url` は `https://codeload.github.com/<所有者>/<リポジトリ>/tar.gz/<commit>` |
 
 実験には、mode（`full` か `sanity`）が環境変数 `RUN_MODE` で渡る。試運転（`sanity`）では、本番のデータの代わりに合成のデータを置く。
 
