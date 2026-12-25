@@ -4,12 +4,13 @@
 
 ## 進め方
 
-1. 実験コード（`src/`）と実行の設定（`verification/execution.json`）を書いて、commit する。実行の設定の例と欄の説明は `examples/execution/`。
+1. 仕様の正本（`verification/lean/Specifications/`）と、実験コード（`src/`）と、実行の設定（`verification/execution.json`）を書いて、commit する。実行の設定の例と欄の説明は `examples/execution/`。
 2. その commit の番号を、宣言（`verification/lean/Declarations.lean`）の `declaredCommit` に入れる。宣言と、ターゲット主張（`verification/lean/TargetClaims.lean`）を書いて、commit する。辞書と仕様のテンプレートは、`uv run --quiet --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification copy_lean_files` で `verification/lean` に写す（commit しない）。 push すると、`build_declarations` が自動で動く。Lean がビルドでき、記録に依る節が未検証の木が書けることを確かめる。失敗したら、直して push する。
-3. 試運転をする。`run_experiment sanity` を起動する（成功すると `verify` が自動で動く）。`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。通るまで、何度やり直してもよい。
-4. 本番を実行する。`run_experiment full`。
-5. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。未検証の節があれば、利用者に示す。その節を分解し、式を利用者に示して、試運転と本番をもう一度実行する。
-6. 論文（`paper/main.tex`）と、論文の主張（`verification/lean/PaperClaims.lean`）を書いて commit し、`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `verification/judgement.json` を最後に変えた commit の判定を使う。
+3. 実験コードが仕様どおりであることを証明する。push すると、`prove` が自動で動く。artifact `generated`（`Cargo.lock` と、Rust から変換した Lean）をそのまま commit し、それについての証明を `verification/lean/Proofs/` に書いて push する。失敗したら、ログの理由を読んで、Rust か証明を直し、通るまで繰り返す。仕様は変えない。Rust を変えたら、`declaredCommit` も変える。
+4. 試運転をする。`run_experiment sanity` を起動する（成功すると `verify` が自動で動く）。`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。通るまで、何度やり直してもよい。
+5. 本番を実行する。`run_experiment full`。
+6. 本番の run が成功すると、`verify` が自動で動く。出力（artifact `judgement`。`verification/declared.json` を含む）を、そのまま commit する。未検証の節があれば、利用者に示す。その節を分解し、式を利用者に示して、試運転と本番をもう一度実行する。
+7. 論文（`paper/main.tex`）と、論文の主張（`verification/lean/PaperClaims.lean`）を書いて commit し、`build_paper` を起動する（成功すると `verify_paper` が自動で動く）。出力（artifact `paper-judgement`）を、そのまま commit する。論文の照合は、ビルドの commit から見て `verification/judgement.json` を最後に変えた commit の判定を使う。
 
 ## 守ること
 
@@ -37,7 +38,11 @@
 
 ## 実験コードの書き方
 
-- 標準の Python と、よく知られたライブラリだけを使う。検証器に合わせた独自の作り（独自の例外のクラスなど）を入れない。
+- Rust で書く。外部のクレートは、よく知られたものだけを使う。検証器に合わせた独自の作り（独自のエラーの型など）を入れない。
+- 仕様どおりであることを証明する計算は、`src/lib.rs` からたどれるファイルに書く。外部のクレートを呼ぶ部分（通信、ファイルの読み書き）と、工程をつなぐ部分は、`src/main.rs` に書く。Aeneas は、外部のクレートを呼ぶ部分を変換できない。
+- API を呼ぶ工程は、送る部分を引数（trait）で受け取る形にして、送る内容を作る計算と、応答を読む計算を `src/lib.rs` の側に置く。
+- `src/ste.rs` の関数 `smape` の証明は、`verification/lean/Proofs/ste.lean` の定理 `Proofs.ste.smape_eq_spec` に書く。式には、Rust から変換した関数と、宣言の仕様（`Specifications.<名前>`）の両方が出てくる。
+- 証明は、`propext`、`Classical.choice`、`Quot.sound` のほかの公理と、`sorry` に頼らない。頼った実装、変換できない実装、証明の無い実装は、未検証になる。
 
 ## 論文の書き方
 

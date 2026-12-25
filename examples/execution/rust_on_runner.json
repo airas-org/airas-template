@@ -1,0 +1,32 @@
+{
+  // 自分で書く実験コードと、その起動のコードの言語
+  "language": "rust",
+  // "language": "python",
+
+  "setup_command": ["cargo", "build", "--release", "--locked"],
+  // "setup_command": ["uv", "sync", "--frozen", "--python", "3.12"],
+
+  "command": ["target/release/experiment"],
+  // "command": [".venv/bin/python", "src/run_experiment.py"],
+
+  "code_paths": ["src"],
+  "parallelism": {"threadCount": 1, "processCount": 1, "gpuCount": 0},
+  "datasets": [
+    {
+      "name": "additions",
+      "kind": "parquet",
+      // 本番のデータの URL を書く（これは試運転だけの例）
+      "location": "src/sanity/additions.parquet",
+      "path": "data/additions.parquet",
+      "instance_column": "name",
+      "files": [
+        {"column": "question", "name": "question.txt", "places": ["data/questions"]},
+        {"column": "answer", "name": "answer.txt", "places": ["data/answers"], "test": true}
+      ],
+      "sanity": {"file": "src/sanity/additions.parquet"}
+    }
+  ],
+  "outputs": ["results"],
+  "watch_writes": ["data"],
+  "watch_reads": ["data", "results"]
+}

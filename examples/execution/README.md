@@ -4,10 +4,11 @@
 
 ## 例
 
-どれも、本番まで動いた研究のものから作った。
+まず `rust_on_runner.json` から始める。ほかの 3 つは、本番まで動いた Python の研究のものから作った。頭が `//` の行は、コメントとして読み飛ばす。
 
 | ファイル | 使う場面 | 元 |
 |---|---|---|
+| `rust_on_runner.json` | Rust の実験（既定）。Python にするときの書き方を、コメントで示す | 試運転と検証まで動いた小さな試しから |
 | `without_server.json` | 推論サーバーも LLM も使わない実験 | `auto-res2/lean-first-scigym-5` から、`inference_server` と `llm_proxy` を除き、`sanity` を今の形にしたもの |
 | `llama_cpp_on_runner.json` | GitHub のランナーで、llama.cpp の配布物と GGUF のモデルを使う | `auto-res2/lean-first-scigym-5` から、試運転の合成の表の書き方（`sanity`）を今の形にしたもの |
 | `vllm_container_on_rikyu.json` | RIKYU の GPU で、vLLM の公式のコンテナ（共有の場所の SIF）を apptainer で動かす | `auto-res2/lean-first-esindy-grn-3` から。アカウントのパスを `<アカウント>` に伏せ、`setup_command` をその研究に固有の部分を除いた形にした |
@@ -18,7 +19,8 @@
 
 | 欄 | 中身 |
 |---|---|
-| `setup_command`、`command` | 環境を作るコマンドと、実験のコマンド。`command` の最初の語が、実験の Python（呼び出しの観測のため 3.12 以上） |
+| `language` | 自分で書く実験コードと、その起動のコードの言語。`rust`（既定の例）か `python`。使うライブラリの言語は問わない |
+| `setup_command`、`command` | 環境を作るコマンドと、実験のコマンド。Rust では `["cargo", "build", "--release", "--locked"]` と `["target/release/experiment"]`。Python では、`command` の最初の語が、実験の Python（呼び出しの観測のため 3.12 以上） |
 | `code_paths` | 実験コードの置き場。OS の観測は、ここの関数を、読み書きした関数として記録する |
 | `parallelism` | 実験の並列数（`threadCount`、`processCount`、`gpuCount`）。スレッドの数の環境変数と `CUDA_VISIBLE_DEVICES` で渡す |
 | `datasets` | データ（下の表）。無ければ `[]` |

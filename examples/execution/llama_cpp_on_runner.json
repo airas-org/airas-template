@@ -1,4 +1,5 @@
 {
+  "language": "python",
   "setup_command": [
     "uv",
     "sync",

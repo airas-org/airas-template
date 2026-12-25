@@ -6,6 +6,14 @@ edition = "2021"
 
 [dependencies]
 
-# 桁あふれで止める。変換した Lean は、桁あふれを失敗として扱うので、実行の側も合わせる
+# overflow-checks: 桁あふれで止める。変換した Lean は、桁あふれを失敗として扱うので、実行の側も合わせる
+# opt-level と debug: 最適化すると、関数が呼び出し元に埋め込まれて消え、呼び出しを観測できない。関数と引数の場所は、デバッグ情報から読む
 [profile.release]
 overflow-checks = true
+opt-level = 0
+debug = true
+
+# 外部のクレートの中は観測しないので、最適化する
+[profile.release.package."*"]
+opt-level = 3
+debug = false

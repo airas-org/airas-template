@@ -23,7 +23,7 @@
 | `verification/lean/` | Lean のプロジェクトの設定（Lean の版、Aeneas と Mathlib の版、ライブラリ） |
 | `paper/templates/` | 論文の様式。`jsai`（人工知能学会。題は日本語だけで、著者、所属、連絡先は書かない。要旨は日本語で書く）、`agents4science_2025`、`iclr2024`、`mdpi`。論文のビルドの workflow が組めるのは、今は `jsai` だけ（platex） |
 | `Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml` | Rust のクレートの設定（名前は `experiment` のまま使う）と、Rust の版 |
-| `src/` | 実験コードの置き場（言語は問わない） |
+| `src/` | 実験コードの置き場（Rust） |
 | `examples/execution/` | 実行の設定（`verification/execution.json`）の例と、欄の説明 |
 | `Dockerfile` | 実験の環境のひな形（まだ workflow からは使わない） |
 
@@ -38,7 +38,7 @@
 | ターゲット主張 | `verification/lean/TargetClaims.lean` |
 | 論文の主張 | `verification/lean/PaperClaims.lean` |
 | 実行の設定 | `verification/execution.json` |
-| 実験コードと、その依存 | `src/`、`pyproject.toml`、`uv.lock`（Rust なら `Cargo.toml`、`Cargo.lock`） |
+| 実験コードと、その依存 | `src/`、`Cargo.toml`、`Cargo.lock` |
 | Rust から変換した Lean（`prove` の artifact `generated` をそのまま置く） | `verification/lean/Generated/` |
 | Rust が仕様どおりであることの証明 | `verification/lean/Proofs/` |
 | 論文の中身 | `paper/main.tex`（`paper/templates/` の様式を 1 つ、`paper/` に写して書く） |
