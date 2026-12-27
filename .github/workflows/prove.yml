@@ -46,11 +46,9 @@ jobs:
       - name: Rust をビルドする
         run: cargo build --release
 
-      # 変換の仕方は、検証機構（airas の infra/rust_tools.py）と同じにする。違うと、verify の変換し直しと合わず、証明が未検証になる
+      # 検証機構が変換する（verify の変換し直しと同じ仕方）。自作の関数ごとの判定（証明が必要、受け入れる、分けてください など）が、ログに出る
       - name: Rust を Lean に変換する
-        run: |
-          charon cargo --preset=aeneas --dest-file experiment.llbc -- --lib
-          aeneas -backend lean -dest verification/lean/Generated experiment.llbc
+        run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification convert_rust
 
       # agent は、これをそのまま commit する
       - uses: actions/upload-artifact@v4

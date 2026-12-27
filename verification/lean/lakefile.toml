@@ -13,6 +13,9 @@ name = "MlReliabilityConditions"
 [[lean_lib]]
 name = "CodeSpecificationTemplate"
 
+[[lean_lib]]
+name = "ProofForms"
+
 # 仕様の正本（Declarations.lean が import する）
 [[lean_lib]]
 name = "Specifications"

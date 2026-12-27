@@ -3,6 +3,7 @@
 MlReliabilityConditions.lean
 MlReliabilityConditions/
 CodeSpecificationTemplate.lean
+ProofForms.lean
 ProveTree.lean
 # 検証器が、検査のときだけ書くファイル
 DeclaredValues.lean
