@@ -1,7 +1,7 @@
 {
-  // 自分で書く実験コードと、その起動のコードの言語
-  "language": "rust",
-  // "language": "python",
+  // 自分で書く実験コードの言語。2 つ以上なら、command で起動するものを先頭にする
+  "languages": ["rust"],
+  // "languages": ["python"],
 
   "setup_command": ["cargo", "build", "--release", "--locked"],
   // "setup_command": ["uv", "sync", "--frozen", "--python", "3.12"],

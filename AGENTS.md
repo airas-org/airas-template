@@ -33,7 +33,8 @@
 - 仕様の `origin` には、別のリポジトリから取った仕様なら、その場所（`github:<所有者>/<リポジトリ>@<commit>/<パス>#L<始めの行>-L<終わりの行>`）を書き、同じ場所を文献の記載（`C_RefersToEntry`、`C_UsesEntry`）として宣言する。自分で書いた仕様なら `""`。
 - 検証できない条件と、まだ証明していない T は、命題を書いたうえで、証明を `sorry` で置く（例: `theorem T4.proof (record : Record) : T4 record := sorry`）。検証は、その節と、その上の節を、未検証にする。真にしない。
 - 節の命題や、その定理が、`sorry` か、axiom（Lean の標準のもの、公理 A1〜A3 の文、公理として置いた信頼性条件の文のほか）に頼ると、その節は未検証になる。
-- 実験に Python を埋め込むときは、`DeclaredCode` の `dependencies` に、Python の版（`("python", "CPython 3.12.16")`）と、読み込んだ置き場にある Python のパッケージ（`("python:numpy", "2.5.5")`）も書く。値と並びは、試運転の記録（`code.json`）のとおりに書く。実験が読み込んだ共有ライブラリが、依存にも、言語の処理系にも、OS のパッケージにも入っていないと、`C_UsesCode` は偽になる。
+- `execution.json` の `languages` に 2 つ以上の言語を書いたときは、`DeclaredCode` の `languages` に、処理系の名前と版を同じ順に並べる。先頭でない言語の依存ライブラリは、名前の前に言語を付ける（例: `("python:numpy", "2.5.5")`）。
+- 自分で書くコードに Python が無い実験で、Python を埋め込むか起動するときは、`DeclaredCode` の `dependencies` に、Python の版（`("python", "CPython 3.12.16")`）と、読み込んだ置き場にある Python のパッケージ（`("python:numpy", "2.5.5")`）も書く。値と並びは、試運転の記録（`code.json`）のとおりに書く。実験が読み込んだ共有ライブラリが、依存にも、言語の処理系にも、OS のパッケージにも入っていないと、`C_UsesCode` は偽になる。
 - 計算機は、`DeclaredHardwareAndOs` の `machine` に、自前の計算機（`.own`）か、外部サービスの計算機（`.service`）のどちらかで書く。外部サービスの計算機は、`MachineTypes` にある名前で指す（例: `machine := .service MachineTypes.ubicloudStandard8`）。自前の計算機は、CPU（`recordedCpus`）とカーネルのリリース（`recordedKernelReleases`）に、試運転の記録の値を並べる。外部サービスの計算機は、記録に出た CPU とカーネルのリリースが AIRAS のリストに無いと、照合が偽になる（リストは AIRAS の側で足す）。
 - LLM の送り先は、`DeclaredLlmCall` の `endpoint` に、自前ホスト（`.selfHosted "<送り先>"`）か、外部サービス（`.service "<送り先>"`）のどちらかで書く。
 - 外部サービスを宣言すると、「実験に使われた計算機の値は、計算機が返した値と一致する」と「応答したモデルの名前は、レスポンスが返したモデルの名前と一致する」の条件は、その外部サービスが AIRAS のリスト（`MachineTypes.suppliedByService`、`LlmServices.endpoints`）にあれば、公理として置かれる。リストに無い外部サービスと、自前の計算機では、その条件は未検証になる。リストは AIRAS の側にあり、研究のリポジトリでは足せない。

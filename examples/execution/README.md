@@ -19,7 +19,7 @@
 
 | 欄 | 中身 |
 |---|---|
-| `language` | 自分で書く実験コードと、その起動のコードの言語。`rust`（既定の例）か `python`。使うライブラリの言語は問わない |
+| `languages` | 自分で書く実験コードの言語の並び。`rust`（既定の例）と `python`。2 つ以上なら、`command` で起動するものを先頭にする。使うライブラリの言語は問わない。書いた言語の関数が 1 つも観測できなければ、実験は失敗で止まる（Rust は実行ファイルの中の関数、Python は 3.12 以上の処理系で動く関数を観測する）。言語が違っても、`code_paths` の下に同じ名前のファイルを置かない（関数を「ファイルの名前.関数の名前」で見分けるため） |
 | `setup_command`、`command` | 環境を作るコマンドと、実験のコマンド。Rust では `["cargo", "build", "--release", "--locked"]` と `["target/release/experiment"]`。Python では、`command` の最初の語が、実験の Python（呼び出しの観測のため 3.12 以上） |
 | `code_paths` | 実験コードの置き場。OS の観測は、ここの関数を、読み書きした関数として記録する |
 | `parallelism` | 実験の並列数（`threadCount`、`processCount`、`gpuCount`）。スレッドの数の環境変数と `CUDA_VISIBLE_DEVICES` で渡す |
