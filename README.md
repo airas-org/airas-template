@@ -8,8 +8,8 @@
 |---|---|
 | `.github/workflows/run_experiment.yml` | 実行用の workflow（入口）。変数 `EXPERIMENT_MACHINE` の計算機の workflow を呼び、宣言（`Declarations.lean` の `declaredCommit`）が指定する commit を取り出して実験を実行し、観測したものを、artifact（`run-output`）に入れる。計算機を増やすときは `experiment_on_<名前>.yml` を足す |
 | `.github/workflows/build_declarations.yml` | 宣言のビルド用の workflow。宣言かターゲット主張を push すると自動で動く。Lean をビルドし、記録なしで、メインの主張（T0）の木を定理にして、結果（記録に依る節は未検証）を、artifact（`judgement`）に入れる |
-| `.github/workflows/prove.yml`、`.github/scripts/install_aeneas.sh` | 証明用の workflow。Rust の実験コードか、証明を push すると自動で動く。Rust をビルドし、Aeneas で Lean に変換して（artifact `generated`）、仕様どおりであることの証明をビルドする |
-| `.github/workflows/verify.yml` | 検証用の workflow。実験の run が成功すると自動で動く。実験の run の artifact と各検証器から記録を組んで `verification/values.json` に書き、Lean で、メインの主張（T0）の木を判定し、結果を、artifact（`judgement`）に入れる |
+| `.github/workflows/convert_and_prove.yml`、`.github/scripts/install_aeneas.sh` | 証明用の workflow。Rust の実験コードか、証明を push すると自動で動く。Rust をビルドし、Aeneas で Lean に変換して（artifact `generated`）、仕様どおりであることの証明をビルドする |
+| `.github/workflows/verify_experiment.yml` | 検証用の workflow。実験の run が成功すると自動で動く。実験の run の artifact と各検証器から記録を組んで `verification/values.json` に書き、Lean で、メインの主張（T0）の木を判定し、結果を、artifact（`judgement`）に入れる |
 | `.github/workflows/build_paper.yml` | 論文のビルド用の workflow。論文の埋め込みの定義を、`verification/values.json` と `verification/declared.json` と `verification/judgement.json` から作り、PDF と、開発用の版（文の終わりに番号を付けたもの）をビルドして、artifact（`paper`）に入れる |
 | `.github/workflows/verify_paper.yml` | 論文の検証用の workflow。論文のビルドが成功すると自動で動く。Lean で、論文の主張（`PaperClaims.lean` の TP）を判定し、結果を、artifact（`paper-judgement`）に入れる |
 | `.github/workflows/experiment_on_runner.yml` | 実験を、GitHub Actions のランナー（GitHub のもの、セルフホスト）で直接動かす |
@@ -39,7 +39,7 @@
 | 論文の主張 | `verification/lean/PaperClaims.lean` |
 | 実行の設定 | `verification/execution.json` |
 | 実験コードと、その依存 | `src/`、`Cargo.toml`、`Cargo.lock` |
-| Rust から変換した Lean（`prove` の artifact `generated` をそのまま置く） | `verification/lean/Generated/` |
+| Rust から変換した Lean（`convert_and_prove` の artifact `generated` をそのまま置く） | `verification/lean/Generated/` |
 | Rust が仕様どおりであることの証明 | `verification/lean/Proofs/` |
 | 論文の中身 | `paper/main.tex`（`paper/templates/` の様式を 1 つ、`paper/` に写して書く） |
 | 実験を動かす計算機 | リポジトリの変数 `EXPERIMENT_MACHINE`（`runner` か `rikyu`。無ければ `runner`） |

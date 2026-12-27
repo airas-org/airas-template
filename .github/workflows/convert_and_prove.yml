@@ -1,7 +1,7 @@
-name: prove
-run-name: prove
+name: convert_and_prove
+run-name: convert_and_prove
 # Rust の実験コードか、その依存か、証明を push すると動く。Rust を Aeneas で Lean に変換し、仕様どおりであることの証明をビルドする。
-# agent は、失敗の理由をこのログで読み、Rust と証明を直して push する（仕様は変えない）。証明できたかを決めるのは、もう一度変換して確かめる verify
+# agent は、失敗の理由をこのログで読み、Rust と証明を直して push する（仕様は変えない）。証明できたかを決めるのは、もう一度変換して確かめる verify_experiment
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 jobs:
-  prove:
+  convert_and_prove:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
       - name: Rust をビルドする
         run: cargo build --release
 
-      # 検証機構が変換する（verify の変換し直しと同じ仕方）。自作の関数ごとの判定（証明が必要、受け入れる、分けてください など）が、ログに出る
+      # 検証機構が変換する（verify_experiment の変換し直しと同じ仕方）。自作の関数ごとの判定（証明が必要、受け入れる、分けてください など）が、ログに出る
       - name: Rust を Lean に変換する
         run: uv run --no-project --python 3.12 --with-requirements verification/airas_version.txt python -m airas.verification convert_rust
 
