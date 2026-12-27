@@ -13,7 +13,7 @@ overflow-checks = true
 opt-level = 0
 debug = true
 
-# 外部のクレートの中は観測しないので、最適化する
+# 外部のクレートは最適化する。実験コードからじかに呼んだ関数と引数は、デバッグ情報から読む
 [profile.release.package."*"]
 opt-level = 3
-debug = false
+debug = true
